@@ -1,0 +1,296 @@
+import AppKit
+import SwiftUI
+
+@main
+struct ColorValueApp: App {
+    @StateObject private var model = PanelModel()
+    /// 展开翼窗口控制器：常驻观察 model（交接稿 §4），由入口按钮开合。
+    @State private var wing: WingPanel?
+    /// 顶栏状态项：收起 / 弹出主面板。
+    private let status = StatusToggle()
+
+    init() {
+        // 裸可执行文件（非 .app 包）启动时默认不被当成 UI 应用，需显式声明。
+        NSApplication.shared.setActivationPolicy(.regular)
+        // @AppStorage 首帧前先套用上次选择，避免闪一下系统默认。
+        Self.applyAppearance(UserDefaults.standard.string(forKey: "appearance") ?? "system")
+    }
+    var body: some Scene {
+        WindowGroup {
+            ContentView(model: model, onOpenSettings: { Self.openSettingsWindow() })
+                .onAppear {
+                    // task-32 S8：设置窗口与主窗共享同一 PanelModel（勾选实时反映）。
+                    Self.bindSharedModel(model)
+                    if wing == nil {
+                        wing = WingPanel(model: model)
+                    }
+                    status.install(model: model, wing: wing)
+                    // 全屏置顶（task-18）：安装 + 挂重申监听。
+                    if let main = Self.mainWindow() {
+                        Topmost.shared.install(main)
+                    }
+                    // 设置菜单 + 主菜单本地化（task-23）。
+                    MenuController.shared.install(model: model)
+                }
+        }
+        // 窗口贴合内容尺寸：否则 NSWindow Frame 会把旧的 430×788 存进 defaults，
+        // 内容被垂直居中、上下各空约 100pt（详见 tasks.md task-10）。
+        .windowResizability(.contentSize)
+    }
+
+    /// task-32 S8：⌘, 与标题行 ⚙ 共用的设置窗口（复用已开的，避免多份）。
+    static func openSettingsWindow() {
+        if let existing = NSApp.windows.first(where: { $0.identifier == Self.settingsWindowID }) {
+            existing.makeKeyAndOrderFront(nil)
+            return
+        }
+        let hosting = NSHostingController(rootView: SettingsView(model: sharedModel()))
+        let window = NSWindow(contentViewController: hosting)
+        window.title = L10n.tr("设置")
+        window.identifier = Self.settingsWindowID
+        window.isReleasedWhenClosed = false
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.titlebarSeparatorStyle = .none
+        window.setContentSize(NSSize(
+            width: PanelToken.Component.settingsWindow.width,
+            height: PanelToken.Component.settingsWindow.height
+        ))
+        placeNearMain(window)
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    /// 设置窗贴主面板右侧（放不下改左侧），顶边对齐；都放不下时夹回屏幕可视区。
+    /// 真机反馈：默认弹出位置离主面板很远。
+    private static func placeNearMain(_ window: NSWindow) {
+        guard let main = mainWindow(),
+              let visible = (main.screen ?? NSScreen.main)?.visibleFrame else {
+            window.center()
+            return
+        }
+        let size = window.frame.size
+        let gap = PanelToken.Component.attachedPanel.gapToMain
+        var x = main.frame.maxX + gap
+        if x + size.width > visible.maxX {
+            x = main.frame.minX - gap - size.width
+        }
+        x = min(max(x, visible.minX), visible.maxX - size.width)
+        var y = main.frame.maxY - size.height
+        y = min(max(y, visible.minY), visible.maxY - size.height)
+        window.setFrameOrigin(NSPoint(x: x, y: y))
+    }
+
+    static let settingsWindowID = NSUserInterfaceItemIdentifier("cv-settings")
+
+    /// 主面板窗口（排除设置窗：设置窗也是 titled，取错会拿它当几何基准）。
+    static func mainWindow() -> NSWindow? {
+        NSApp.windows.first { $0.styleMask.contains(.titled) && $0.identifier != settingsWindowID }
+    }
+
+    /// 设置窗口共享 PanelModel（与主窗同实例，勾选实时反映到主面板）。
+    private static func sharedModel() -> PanelModel {
+        sharedModelInstance ?? PanelModel()
+    }
+
+    /// 主窗启动时注入共享实例（ColorValueApp.onAppear）。
+    static func bindSharedModel(_ model: PanelModel) {
+        sharedModelInstance = model
+    }
+
+    private static var sharedModelInstance: PanelModel?
+
+    /// NSApp.appearance 覆盖本 app 全部窗口（主面板 + 展开翼），
+    /// PanelToken 的动态色按生效外观解析，一处生效两窗同步。
+    static func applyAppearance(_ value: String) {
+        switch value {
+        case "light": NSApp.appearance = NSAppearance(named: .aqua)
+        case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+        default: NSApp.appearance = nil
+        }
+    }
+}
+
+// MARK: - 全屏置顶（task-18）
+
+/// 主面板要在全屏空间里可见且压过全屏内容，三个条件缺一不可：
+/// `canJoinAllSpaces`（所有空间可见）+ `fullScreenAuxiliary`（可进入全屏空间）+ `.floating` 层。
+/// 实测坑：SwiftUI 给主窗标了 `fullScreenNone`，与 `fullScreenAuxiliary` 按位互斥
+/// （AppKit 头文件：Primary/Auxiliary/None 至多取一），不先减掉就插不进去（task-17 失败根因）。
+/// 另外 SwiftUI 可能在窗口事件后回写配置，所以空间切换 / 成为 key 时重申。
+@MainActor
+final class Topmost: NSObject {
+    static let shared = Topmost()
+    private static let cbKeyPath = "collectionBehavior"
+    private var observing = false
+    private var reassertPending = false
+    /// KVO 重入闸：自己写回触发的嵌套通知直接忽略，否则 subtract 的空变更也会
+    /// 再通知 → 无限递归爆栈（task-19 实测 SIGSEGV，崩溃栈在 observeValue→apply）。
+    private var fixing = false
+
+    func apply(_ window: NSWindow) {
+        window.level = .floating
+        var cb = window.collectionBehavior
+        cb.subtract(.fullScreenNone)
+        cb.insert([.canJoinAllSpaces, .fullScreenAuxiliary])
+        // 单次整值赋值，只发一次通知（减 / 增各一次会多一轮嵌套）。
+        window.collectionBehavior = cb
+    }
+
+    /// 套用并挂重申监听（幂等）。
+    /// 实测（PROBE 时间序列）：SwiftUI 在 onAppear 后 ~100ms 回写默认配置
+    /// （把 fullScreenNone 插回来、顶掉互斥的 auxiliary）；从顶栏弹出时也会再写一次，
+    /// 导致窗口被熙出全屏空间、「弹出一会儿就消失」（task-19）。三道防线：
+    /// 安装后延迟兑底重申；事件重申推到下一 runloop；KVO 保险丝同步纠正任何写回。
+    func install(_ window: NSWindow) {
+        apply(window)
+        guard !observing else { return }
+        observing = true
+        // KVO 保险丝（实测 collectionBehavior 可 KVO）：谁改都逃不过，改完立即纠正。
+        window.addObserver(self, forKeyPath: Self.cbKeyPath, options: [], context: nil)
+        for at in [0.2, 0.6] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + at) { [weak self] in
+                self?.applyIfMainWindow()
+            }
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(scheduleReassert),
+            name: NSWorkspace.activeSpaceDidChangeNotification, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(scheduleReassert),
+            name: NSWindow.didBecomeKeyNotification, object: window
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(scheduleReassert),
+            name: NSWindow.didResizeNotification, object: window
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(scheduleReassert),
+            name: NSApplication.didBecomeActiveNotification, object: nil
+        )
+    }
+
+    /// 保险丝回调：只在状态真坏时写，自己的写回再触发时状态已好 → 自终止，无循环。
+    override func observeValue(
+        forKeyPath keyPath: String?, of object: Any?,
+        change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?
+    ) {
+        guard keyPath == Self.cbKeyPath, let window = object as? NSWindow else {
+            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+            return
+        }
+        guard !fixing else { return }
+        let cb = window.collectionBehavior
+        guard cb.contains(.fullScreenNone) || !cb.contains(.fullScreenAuxiliary) else { return }
+        fixing = true
+        apply(window)
+        fixing = false
+    }
+
+    @objc private func scheduleReassert() {
+        guard !reassertPending else { return }
+        reassertPending = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.reassertPending = false
+            self.applyIfMainWindow()
+        }
+    }
+
+    private func applyIfMainWindow() {
+        guard let main = ColorValueApp.mainWindow() else { return }
+        apply(main)
+    }
+}
+
+// MARK: - 顶栏状态项（task-17：收起到顶部栏，全屏下也能弹出）
+
+/// 菜单栏调色板图标：左键在「收起主面板 / 弹出主面板」间切换，右键弹菜单（取色 / 退出）。
+/// 收起顺序（task-20 拍板，与最小化按钮一致）：**主窗体先 orderOut、再收展开翼**；
+/// 翼的收起动画可能因主窗先隐而不跑完，由 WingPanel.syncWindow 的 0.31s 超时兑底兜住。
+/// 弹出时激活 app 并前置。
+@MainActor
+private final class StatusToggle: NSObject {
+    private var item: NSStatusItem?
+    private weak var model: PanelModel?
+    private weak var wing: WingPanel?
+
+    func install(model: PanelModel, wing: WingPanel?) {
+        guard item == nil else { return }
+        self.model = model
+        self.wing = wing
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        if let button = item.button {
+            button.image = NSImage(systemSymbolName: "paintpalette", accessibilityDescription: "ColorValue")
+            button.toolTip = L10n.tr("左键收起 / 显示，右键退出")
+            button.target = self
+            button.action = #selector(handleClick)
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        }
+        self.item = item
+        // 语言切换后刷新 tooltip（菜单项本身每次点击现建，天然跟语言）。
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(refreshToolTip),
+            name: MenuController.languageDidChange, object: nil
+        )
+    }
+
+    @objc private func refreshToolTip() {
+        item?.button?.toolTip = L10n.tr("左键收起 / 显示，右键退出")
+    }
+
+    @objc private func handleClick() {
+        guard let item else { return }
+        if NSApp.currentEvent?.type == .rightMouseUp {
+            let menu = NSMenu()
+            // 全屏变通方案（task-20）：不弹窗、直接系统取样，窗口留在原桌面。
+            let sample = NSMenuItem(title: L10n.tr("取色"), action: #selector(sample), keyEquivalent: "")
+            sample.target = self
+            menu.addItem(sample)
+            // 设置入口（task-23）：级联子菜单，与菜单栏「设置」同一套构建。
+            let settings = NSMenuItem(title: L10n.tr("设置"), action: nil, keyEquivalent: "")
+            settings.submenu = MenuController.shared.makeSettingsMenu()
+            menu.addItem(settings)
+            menu.addItem(.separator())
+            let quit = NSMenuItem(title: L10n.tr("退出拾色"), action: #selector(quit), keyEquivalent: "")
+            quit.target = self
+            menu.addItem(quit)
+            item.menu = menu
+            item.button?.performClick(nil) // 弹菜单（模态跟踪，返回即关）
+            item.menu = nil
+            return
+        }
+        toggle()
+    }
+
+    /// 右键「取色」：菜单关闭后再启动取样（避免与菜单跟踪叠加）。
+    @objc private func sample() {
+        DispatchQueue.main.async { [weak self] in
+            guard let model = self?.model else { return }
+            SystemSample.start(model, mode: .pick)
+        }
+    }
+
+    @objc private func quit() {
+        NSApp.terminate(nil)
+    }
+
+    private func toggle() {
+        guard let main = ColorValueApp.mainWindow() else { return }
+        if main.isVisible {
+            // 统一为「主窗体先收、配色参考后收」（task-20 拍板，与最小化按钮一致）；
+            // closeNow 含状态失配兕底（task-22），动画超时兕底见 WingPanel.syncWindow。
+            main.orderOut(nil)
+            if let wing {
+                wing.closeNow()
+            } else {
+                model?.closeWing(refocus: false)
+            }
+        } else {
+            Topmost.shared.apply(main)
+            main.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+        }
+    }
+}
