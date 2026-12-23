@@ -1,8 +1,5 @@
 import SwiftUI
 import UniformTypeIdentifiers
-enum Display {
-    case result, mask, original
-}
 
 @MainActor @Observable
 final class Editor {
@@ -14,8 +11,10 @@ final class Editor {
     var replaying: Bool { activity == .replaying }
 
     let resources: URL
+    @ObservationIgnored private var local: LocalPhoto
     init(resources: URL = Bundle.main.resourceURL!) {
         self.resources = resources
+        local = LocalPhoto(resources: resources)
     }
 
     var name = ""
@@ -35,23 +34,13 @@ final class Editor {
     var excluding = false
     var exclusions: [CGPoint] = []
     var preview: Preview?
-    var display = Display.result
     var amount = 50.0
     var color = 0x386DA0
     var field = "386DA0"
     var hasColor: Bool { activeIndex != nil }
-    var pendingTap: CGPoint?
     var pendingRequest: (point: CGPoint, exclusions: [CGPoint], correcting: Bool)?
     var error: String?
     private var work: Task<Void, Never>?
-
-    var shown: CGImage? {
-        switch display {
-        case .original: return original?.image
-        case .mask: return preview?.overlay ?? base?.image
-        case .result: return result?.image
-        }
-    }
 
     var result: Photo? { base }
     var canExport: Bool { !busy && hasEdits }
@@ -60,12 +49,12 @@ final class Editor {
         work?.cancel()
         queuedTap = nil
         pendingDye = false
-        pendingTap = nil
         activity = .loading
         work = Task {
             do {
                 let photo = try await Task.detached { try Photo(url: url) }.value
                 try Task.checkCancellation()
+                local = LocalPhoto(resources: resources)
                 name = title
                 original = photo
                 base = photo
@@ -99,6 +88,9 @@ final class Editor {
             }
             pick(selection.point, excluding: exclusions + [point], correcting: true)
         } else {
+            // A second tap on the same untouched local selection changes no edit or undo state.
+            if !busy, edits.isEmpty, exclusions.isEmpty, selection?.mode == "local",
+               selection?.point == point, preview != nil { return }
             pick(point)
         }
     }
@@ -107,10 +99,8 @@ final class Editor {
         guard let original, let base else { return }
         work?.cancel()
         excluding = false
-        pendingTap = corrections.last ?? point
         activity = download ? .preparing : .locating
         work = Task {
-            defer { if !Task.isCancelled { pendingTap = nil } }
             do {
                 let pixel = original.pixel(point)
                 let index = correcting ? activeIndex : edits.indices.last {
@@ -128,7 +118,7 @@ final class Editor {
                 if let saved {
                     mask = saved.vision
                 } else {
-                    mask = try await input.previewMask(at: point, excluding: corrections, download: download, resources: resources)
+                    mask = try await input.previewMask(at: point, excluding: corrections, download: download, local: local)
                 }
                 try Task.checkCancellation()
                 let following = index.map { edits[($0 + 1)...] } ?? []
@@ -153,7 +143,6 @@ final class Editor {
                     startNewUndo = true
                 }
                 activity = .idle
-                display = saved != nil || !hasColor ? .mask : .result
             } catch is NeedsModel {
                 if !Task.isCancelled {
                     pendingRequest = (point, corrections, correcting)
@@ -216,20 +205,8 @@ final class Editor {
         color = value
         field = String(format: "%06X", value)
         excluding = false
-        display = .result
         pendingDye = true
         refresh()
-    }
-
-    func submit() {
-        let text = field.trimmingCharacters(in: .whitespacesAndNewlines)
-        let digits = text.hasPrefix("#") ? String(text.dropFirst()) : text
-        guard digits.count == 6, digits.allSatisfy(\.isHexDigit), let value = Int(digits, radix: 16) else {
-            field = String(format: "%06X", color)
-            error = "请输入六位 HEX 色值，例如 386DA0。"
-            return
-        }
-        dye(value)
     }
 
     func clearSelection() {
@@ -238,13 +215,11 @@ final class Editor {
         exclusions = []
         retainedExclusionCount = 0
         selection = nil
-        pendingTap = nil
         activeIndex = nil
         startNewUndo = true
         queuedTap = nil
         pendingDye = false
         preview = nil
-        display = .result
         activity = .idle
     }
 
@@ -283,25 +258,6 @@ final class Editor {
             replaceEdits(last, undoing: true)
         } else {
             clearSelection()
-        }
-    }
-
-    func openPhoto() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.image]
-        if panel.runModal() == .OK, let url = panel.url {
-            load(url, title: url.deletingPathExtension().lastPathComponent)
-        }
-    }
-
-    func export() {
-        guard canExport, let result else { return }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.png]
-        panel.nameFieldStringValue = name + "-试色.png"
-        if panel.runModal() == .OK, let url = panel.url {
-            do { try result.save(to: url) }
-            catch { self.error = error.localizedDescription }
         }
     }
 }

@@ -1,5 +1,10 @@
 /* The native title bar, web actions and glass switcher share a single row. */
 :root{--top:52px}
+body{cursor:default;-webkit-user-select:none;user-select:none}
+input:not([type]),input:is([type=text],[type=url],[type=password]),textarea,[contenteditable=true],
+#address,#formError,#msg,.service strong,.service small,#before{
+ cursor:text;-webkit-user-select:text;user-select:text
+}
 .head{padding-left:94px;background:var(--bg-chrome)}
 .head .actions{margin-left:auto}
 .head .brand h1 span{display:inline}

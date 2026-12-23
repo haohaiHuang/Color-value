@@ -118,6 +118,40 @@ struct StudioWorkbenchTests {
             openScene(0)
             return 'ok'
             """) == "ok")
+        // task-126：切换窗口尺寸后，分别核对操作结果和实际渲染边界。
+        for (width, height) in [(860, 600), (1280, 800)] {
+            web.frame = NSRect(x: 0, y: 0, width: width, height: height)
+            let sampleResult = try await js("""
+                const original = selected().color, depth = doc.past.length
+                const row = $('#samples').getBoundingClientRect()
+                for (const edge of ['first', 'last']) {
+                    const sample = $('#samples button:' + edge + '-child')
+                    if (!sample) return 'missing sample'
+                    sample.click()
+                    sample.getAnimations().forEach(a => a.finish())
+                    const box = sample.getBoundingClientRect()
+                    const applied = sample.ariaPressed === 'true' && selected().color === sample.dataset.color
+                        && doc.past.length === depth + 1
+                    const enlarged = getComputedStyle(sample,'::after').content === 'none'
+                        && box.width > sample.offsetWidth && box.left >= row.left - 1 && box.right <= row.right + 1
+                    undo()
+                    if (selected().color !== original || doc.past.length !== depth
+                        || $('#samples button[aria-pressed=true]')) return 'undo ' + edge
+                    if (!applied || !enlarged) return 'selected sample ' + edge
+                }
+                return 'ok'
+                """)
+            #expect(sampleResult == "ok", "参考色块 \(width)×\(height)")
+            let layout = try await js("""
+                const bounds = selector => $(selector).getBoundingClientRect()
+                const card = bounds('#checkResult'), example = bounds('#samplesAB'), values = bounds('#measurements')
+                if (innerWidth !== \(width) || innerHeight !== \(height)) return 'viewport ' + innerWidth + 'x' + innerHeight
+                return card.width > 0 && Math.abs(example.width - values.width) < 1
+                    && Math.abs(example.left - card.left) < 1 && Math.abs(values.right - card.right) < 1
+                    && bounds('#ratio').right <= values.right ? 'ok' : 'columns ' + example.width + '/' + values.width
+                """)
+            #expect(layout == "ok", "单组对比度 \(width)×\(height)")
+        }
         #expect(try await js("change('#B4AB92'); return selected().color") == "#B4AB92")
         #expect(try await js("await native('favorite',{color:selected().color}); return 'ok'") == "ok")
         #expect(shelf.favorites.first == ColorFormat.RGB(180, 171, 146))
@@ -175,6 +209,32 @@ struct StudioWorkbenchTests {
         let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("prototypes/studio-preview")
+        let headerScript = try String(contentsOf: folder.appendingPathComponent("header.js"), encoding: .utf8)
+        let headerCSS = try String(contentsOf: folder.appendingPathComponent("header.css"), encoding: .utf8)
+        let encodedCSS = String(decoding: try JSONEncoder().encode(headerCSS), as: UTF8.self)
+        #expect(try await js(headerScript + """
+
+            const style = document.createElement('style')
+            style.textContent = \(encodedCSS)
+            document.head.append(style)
+            for (const selector of ['.head', '.brand h1 span', '.left', '#bar', '#canvas', '.right']) {
+                const area = $(selector)
+                if (!isWindowDragTarget(area) || getComputedStyle(area).cursor !== 'default'
+                    || getComputedStyle(area).webkitUserSelect !== 'none') return selector
+            }
+            for (const selector of ['#openPicker svg', '#settings', '#hex', '#scene', '#photo',
+                                    '#stage svg', '#recent button', 'input[type=range]', '#compare']) {
+                const control = $(selector)
+                if (!control || isWindowDragTarget(control)) return selector
+            }
+            const hexStyle = getComputedStyle($('#hex'))
+            if (hexStyle.cursor !== 'text' || hexStyle.webkitUserSelect !== 'text') return 'hex'
+            $('#settingsPanel').showModal()
+            const blocked = !isWindowDragTarget($('.head'))
+            $('#settingsPanel').close()
+            style.remove()
+            return blocked ? 'ok' : 'modal'
+            """) == "ok")
         let languageScripts = try ["workbench-en.js", "extras-en.js", "language.js"].map {
             try String(contentsOf: folder.appendingPathComponent($0), encoding: .utf8)
         }.joined(separator: "\n")

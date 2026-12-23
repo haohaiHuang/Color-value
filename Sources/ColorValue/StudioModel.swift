@@ -127,7 +127,6 @@ final class StudioSession: ObservableObject {
     @Published var modalPages: Set<StudioPage> = []
     @Published var page = StudioPage.palette
     @Published var issue: String?
-    @Published private(set) var shortcutLabel = ""
 
     init(shelf: ColorShelf = ColorShelf()) {
         self.shelf = shelf
@@ -137,7 +136,7 @@ final class StudioSession: ObservableObject {
             self.workbench.callAsyncJavaScript("change(color)", arguments: ["color": ColorFormat.hexString(color)], in: nil, in: .page)
         }
         cards.onCompare = { [weak self] in self?.compare($0, $1) }
-        shortcutLabel = sampler.registerShortcut { [weak self] in self?.sample() } ? "   ⌥⌘C" : ""
+        _ = sampler.registerShortcut { [weak self] in self?.sample() }
     }
 
     func show(_ target: StudioPage) {
@@ -195,11 +194,6 @@ final class StudioSession: ObservableObject {
         let colors = [previous.foreground, previous.background, pair.foreground, pair.background]
         workbench.callAsyncJavaScript("repairArtwork(...colors)",
                                      arguments: ["colors": colors.map(ColorFormat.hexString)], in: nil, in: .page)
-    }
-
-    func pin() {
-        shelf.remember(model.pick)
-        cards.pin(model.pick)
     }
 
     func sample(pin: Bool = false, collect: Bool = false) {

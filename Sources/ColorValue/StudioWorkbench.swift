@@ -25,6 +25,7 @@ struct StudioWorkbench: NSViewRepresentable {
         if photos { bridge.editor = Editor() }
         config.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "studio")
         let view = WKWebView(frame: .zero, configuration: config)
+        view.addGestureRecognizer(bridge.windowPress)
         view.uiDelegate = bridge
         view.navigationDelegate = bridge
         view.allowsBackForwardNavigationGestures = false
@@ -74,11 +75,23 @@ extension StudioBoard {
     }
 }
 
+// WebKit reports the DOM target asynchronously. AppKit needs the original press even
+// if the mouse has already moved. Observe it without claiming the gesture from WebKit.
+private final class WindowDragPress: NSGestureRecognizer {
+    private(set) var event: NSEvent?
+
+    override func mouseDown(with event: NSEvent) {
+        self.event = event
+        state = .failed
+    }
+}
+
 @MainActor
 private final class WorkbenchBridge: NSObject, WKScriptMessageHandlerWithReply, WKUIDelegate, WKNavigationDelegate {
     var editor: Editor?
     weak var studio: StudioSession?
     let importer = StudioImport()
+    let windowPress = WindowDragPress()
     private var generating = false
 
     init(_ studio: StudioSession) { self.studio = studio }
@@ -132,6 +145,11 @@ private final class WorkbenchBridge: NSObject, WKScriptMessageHandlerWithReply, 
             StudioImport.localProfiles(UserDefaults.standard.array(forKey: "preview.localAgents") as? [[String: Any]] ?? [])
         }
         switch action {
+        case "dragWindow":
+            guard let window = web.window, let event = windowPress.event,
+                  event.window === window, NSEvent.pressedMouseButtons & 1 != 0 else { return (false, nil) }
+            window.performDrag(with: event)
+            return (true, nil)
         case "openPicker":
             ColorValueApp.showPicker()
             return (true, nil)

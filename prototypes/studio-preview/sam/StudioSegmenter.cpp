@@ -9,6 +9,7 @@
 #include <cstring>
 #include <filesystem>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -82,8 +83,42 @@ std::vector<float> preprocess(const std::vector<uint8_t>& rgba, int width, int h
     return input;
 }
 
-void segment(const std::filesystem::path& models, std::vector<float>& image,
-             std::vector<float>& points, std::vector<int64_t>& labels) {
+struct Prompt {
+    std::vector<float> points;
+    std::vector<int64_t> labels;
+
+    void add(int x, int y, int width, int height) {
+        if (x < 0 || x >= width || y < 0 || y >= height) {
+            throw std::runtime_error("Point is outside the image");
+        }
+        points.push_back((x + 0.5f) * imageSide / width);
+        points.push_back((y + 0.5f) * imageSide / height);
+        labels.push_back(labels.empty() ? 1 : 0);
+    }
+
+    bool read(int width, int height) {
+        // arm64 macOS is little-endian. EOF is valid only between requests.
+        uint32_t count;
+        const auto bytes = std::fread(&count, 1, sizeof(count), stdin);
+        if (!bytes && std::feof(stdin) && !std::ferror(stdin)) return false;
+        std::array<uint32_t, 11> pixels;
+        if (bytes != sizeof(count) || count == 0 || count > pixels.size() ||
+            std::fread(pixels.data(), sizeof(uint32_t), count, stdin) != count) {
+            throw std::runtime_error("Invalid or incomplete point request");
+        }
+        points.clear();
+        labels.clear();
+        for (uint32_t i = 0; i < count; ++i) {
+            if (pixels[i] >= uint32_t(width * height)) throw std::runtime_error("Point is outside the image");
+            add(pixels[i] % width, pixels[i] / width, width, height);
+        }
+        return true;
+    }
+};
+
+void writeResult(const std::vector<Ort::Value>& result);
+
+void segment(const std::filesystem::path& models, int width, int height, Prompt& prompt, bool stream) {
     Ort::Env env(ORT_LOGGING_LEVEL_ERROR, "StudioSegmenter");
     env.DisableTelemetryEvents();
     Ort::SessionOptions options;
@@ -94,26 +129,54 @@ void segment(const std::filesystem::path& models, std::vector<float>& image,
     const int64_t imageShape[] = {1, 3, imageSide, imageSide};
     const char* encoderInputs[] = {"pixel_values"};
     const char* embeddings[] = {"image_embeddings.0", "image_embeddings.1", "image_embeddings.2"};
-    auto imageTensor = Ort::Value::CreateTensor<float>(memory, image.data(), image.size(), imageShape, 4);
+    Ort::AllocatorWithDefaultOptions allocator;
     std::vector<Ort::Value> inputs;
     {
+        std::vector<uint8_t> rgba(size_t(width) * height * 4);
+        if (std::fread(rgba.data(), 1, rgba.size(), stdin) != rgba.size() ||
+            (!stream && std::fgetc(stdin) != EOF) || std::ferror(stdin)) {
+            throw std::runtime_error("Expected exactly width*height*4 RGBA bytes on stdin");
+        }
+        auto image = preprocess(rgba, width, height);
+        auto imageTensor = Ort::Value::CreateTensor<float>(memory, image.data(), image.size(), imageShape, 4);
         Ort::Session encoder(env, (models / "vision_encoder.onnx").c_str(), options);
-        inputs = encoder.Run(runOptions, encoderInputs, &imageTensor, 1, embeddings, 3);
+        auto encoded = encoder.Run(runOptions, encoderInputs, &imageTensor, 1, embeddings, 3);
+        // Encoder outputs share the encoder's arena. Keep only the three tensors between clicks.
+        if (!stream) {
+            inputs = std::move(encoded);
+        } else {
+            for (const auto& feature : encoded) {
+                const auto info = feature.GetTensorTypeAndShapeInfo();
+                const auto shape = info.GetShape();
+                auto tensor = Ort::Value::CreateTensor(allocator, shape.data(), shape.size(), info.GetElementType());
+                std::memcpy(tensor.GetTensorMutableRawData(), feature.GetTensorRawData(), feature.GetTensorSizeInBytes());
+                inputs.push_back(std::move(tensor));
+            }
+        }
     }
 
-    const int64_t pointCount = int64_t(labels.size());
-    const int64_t pointShape[] = {1, 1, pointCount, 2};
-    const int64_t labelShape[] = {1, 1, pointCount};
     const int64_t boxShape[] = {1, 0, 4};
     float unusedBox = 0;
-    inputs.push_back(Ort::Value::CreateTensor<float>(memory, points.data(), points.size(), pointShape, 4));
-    inputs.push_back(Ort::Value::CreateTensor<int64_t>(memory, labels.data(), labels.size(), labelShape, 3));
-    inputs.push_back(Ort::Value::CreateTensor<float>(memory, &unusedBox, 0, boxShape, 3));
     const char* decoderInputs[] = {embeddings[0], embeddings[1], embeddings[2],
                                   "input_points", "input_labels", "input_boxes"};
     const char* decoderOutputs[] = {"iou_scores", "pred_masks"};
     Ort::Session decoder(env, (models / "prompt_encoder_mask_decoder.onnx").c_str(), options);
-    const auto result = decoder.Run(runOptions, decoderInputs, inputs.data(), inputs.size(), decoderOutputs, 2);
+    while (!stream || prompt.read(width, height)) {
+        auto& points = prompt.points;
+        auto& labels = prompt.labels;
+        const int64_t pointCount = int64_t(labels.size());
+        const int64_t pointShape[] = {1, 1, pointCount, 2};
+        const int64_t labelShape[] = {1, 1, pointCount};
+        inputs.push_back(Ort::Value::CreateTensor<float>(memory, points.data(), points.size(), pointShape, 4));
+        inputs.push_back(Ort::Value::CreateTensor<int64_t>(memory, labels.data(), labels.size(), labelShape, 3));
+        inputs.push_back(Ort::Value::CreateTensor<float>(memory, &unusedBox, 0, boxShape, 3));
+        writeResult(decoder.Run(runOptions, decoderInputs, inputs.data(), inputs.size(), decoderOutputs, 2));
+        if (!stream) break;
+        inputs.erase(inputs.begin() + 3, inputs.end());
+    }
+}
+
+void writeResult(const std::vector<Ort::Value>& result) {
     if (result[0].GetTensorTypeAndShapeInfo().GetElementCount() != maskCount ||
         result[1].GetTensorTypeAndShapeInfo().GetElementCount() != maskCount * maskPixels) {
         throw std::runtime_error("Unexpected model output size");
@@ -139,7 +202,8 @@ void segment(const std::filesystem::path& models, std::vector<float>& image,
 
 int main(int argc, char** argv) {
     try {
-        if (argc < 6 || (argc - 6) % 2 != 0) {
+        const bool stream = argc == 5 && std::strcmp(argv[4], "--stream") == 0;
+        if (!stream && (argc < 6 || (argc - 6) % 2 != 0)) {
             throw std::runtime_error("Usage: StudioSegmenter /absolute/SAM width height x y [excludedX excludedY ...]");
         }
         const std::filesystem::path models(argv[1]);
@@ -148,24 +212,13 @@ int main(int argc, char** argv) {
         if (!models.is_absolute() || width < 1 || height < 1 || width > maximumDimension || height > maximumDimension) {
             throw std::runtime_error("Invalid model directory or image dimensions");
         }
-        std::vector<float> points;
-        std::vector<int64_t> labels;
-        for (int i = 4; i < argc; i += 2) {
+        Prompt prompt;
+        for (int i = 4; !stream && i < argc; i += 2) {
             const int x = integer(argv[i]);
             const int y = integer(argv[i + 1]);
-            if (x < 0 || x >= width || y < 0 || y >= height) {
-                throw std::runtime_error("Point is outside the image");
-            }
-            points.push_back((x + 0.5f) * imageSide / width);
-            points.push_back((y + 0.5f) * imageSide / height);
-            labels.push_back(i == 4 ? 1 : 0);
+            prompt.add(x, y, width, height);
         }
-        std::vector<uint8_t> rgba(size_t(width) * height * 4);
-        if (std::fread(rgba.data(), 1, rgba.size(), stdin) != rgba.size() || std::fgetc(stdin) != EOF || std::ferror(stdin)) {
-            throw std::runtime_error("Expected exactly width*height*4 RGBA bytes on stdin");
-        }
-        auto image = preprocess(rgba, width, height);
-        segment(models, image, points, labels);
+        segment(models, width, height, prompt, stream);
         return 0;
     } catch (const std::exception& error) {
         std::fprintf(stderr, "StudioSegmenter: %s\n", error.what());

@@ -87,9 +87,17 @@ canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
 #samples{display:flex;box-shadow:inset 0 1px 0 #18181818}
 [data-color]{touch-action:none;cursor:grab;position:relative;background:var(--paint)}
 [data-color]:after,.tone:after{position:absolute;content:"";inset:0;border-radius:inherit;box-shadow:var(--stroke);pointer-events:none}
-#samples button{flex:1;height:clamp(32px,4.8vh,48px)}
-#samples button:after{box-shadow:none}
-#samples button:hover:after,#samples button:focus-visible:after,#samples button:active:after{inset:3px;border-radius:4px;box-shadow:0 0 0 1px #18181844,inset 0 0 0 2px white}
+#samples button{flex:1;height:clamp(32px,4.8vh,48px);transform-origin:center bottom}
+#samples button:first-child{transform-origin:left bottom}
+#samples button:last-child{transform-origin:right bottom}
+#samples button:after{content:none}
+#samples button:is(:focus-visible,:active),
+#samples:not(:has(button:is(:hover,:focus-visible,:active))) button[aria-pressed=true]{
+ transform:scale(1.28,1.16);z-index:1
+}
+@media(hover:hover) and (pointer:fine){
+ #samples button:hover{transform:scale(1.28,1.16);z-index:2}
+}
 .dots{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--sm);align-items:center}
 .dots button{width:100%;aspect-ratio:1;max-width:40px;border-radius:50%}
 .dots button:hover,.dots button:active{outline:1.5px solid var(--accent);outline-offset:2px}
@@ -947,8 +955,8 @@ input[type=range]:is(:hover,:active)::-webkit-slider-thumb{
  box-shadow:inset 0 0 0 1px var(--warn-edge);
 }
 
-/* Sleek, proportional specimen card — never a giant empty green slab */
-#checkResult.paired{
+/* Single and paired results share the same full-width card. */
+.check #checkResult{
  flex:0 0 auto!important;
  gap:0;
  border-radius:var(--panel-radius);
@@ -958,7 +966,18 @@ input[type=range]:is(:hover,:active)::-webkit-slider-thumb{
  margin-top:10px;
 }
 .right .check:has(.paired){flex:0 0 auto!important}
-.paired #samplesAB{
+#checkResult:not(.paired){
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ align-items:stretch;
+}
+#checkResult:not(.paired) #measurements{
+ justify-content:center;
+ border-left:1px solid var(--hairline);
+}
+#checkResult:not(.paired) .reading{flex-direction:column;gap:2px;font-size:12px;line-height:1.2}
+#checkResult:not(.paired) #ratio{font-size:clamp(17px,9cqi,22px);line-height:1.1}
+#samplesAB{
  flex:0 0 auto!important;
  border-radius:0;
 }
@@ -1047,7 +1066,7 @@ input[type=range]:is(:hover,:active)::-webkit-slider-thumb{
  .right #sliders{gap:7px}
  .right .axis{min-height:24px}
  #pairState{margin-top:8px}
- #checkResult.paired{margin-top:8px}
+ .check #checkResult{margin-top:8px}
  #badge,#afterSample{height:52px!important;min-height:44px!important;font-size:24px!important}
  .paired #measurements{padding:7px 6px}
  #repair{margin-top:10px}
@@ -1062,7 +1081,7 @@ input[type=range]:is(:hover,:active)::-webkit-slider-thumb{
  .right #sliders{gap:4px}
  .right .axis{min-height:22px}
  .right input[type=range]{height:20px}
- #badge,#afterSample{height:40px!important;min-height:36px!important;font-size:21px!important}
+ .paired #badge,#afterSample{height:40px!important;min-height:36px!important;font-size:21px!important}
  .paired #measurements{padding:5px 6px}
  #repair{margin-top:6px}
  #proposal{margin-top:6px;gap:4px}
@@ -1082,7 +1101,7 @@ input[type=range]:is(:hover,:active)::-webkit-slider-thumb{
 
 @media(prefers-reduced-motion:no-preference){
  /* Asymmetric tactile press: instant down, springy rebound on release */
- .btn,.square,.soft,.link,.switch,.tone,.dots button,#samples button,summary,#others button,#receivers label{
+ .btn,.square,.soft,.link,.switch,.tone,.dots button,summary,#others button,#receivers label{
   transition:
    transform var(--dur-release) var(--ease-spring-release),
    background-color 150ms var(--ease-out),
@@ -1110,11 +1129,7 @@ input[type=range]:is(:hover,:active)::-webkit-slider-thumb{
   transition-duration:var(--dur-press);
   transition-timing-function:var(--ease-out);
  }
- #samples button:active{
-  transform:scale(0.94);
-  transition-duration:var(--dur-press);
-  transition-timing-function:var(--ease-out);
- }
+ #samples button{transition:transform 140ms var(--ease-out)}
  summary:active,#others button:active{
   transform:scale(0.985);
   transition-duration:var(--dur-press);
@@ -1124,7 +1139,6 @@ input[type=range]:is(:hover,:active)::-webkit-slider-thumb{
  /* Pointer-only subtle hover lift (prevents sticky hover on touch) */
  @media(hover:hover) and (pointer:fine){
   .dots button:hover{transform:scale(1.09)}
-  #samples button:hover{transform:scale(1.03);z-index:2}
   .btn:enabled:hover{transform:translateY(-0.5px)}
  }
 

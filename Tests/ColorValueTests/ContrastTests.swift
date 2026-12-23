@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import ColorValue
 
@@ -130,5 +131,21 @@ struct ContrastTests {
         let r = Contrast.evaluate(fg: ColorFormat.RGB(120, 130, 140), bg: white)
         #expect((r.ratio * 100).rounded() == r.ratio * 100)
         #expect(r.ratio >= 1 && r.ratio <= 21)
+    }
+
+    @Test("8 位 sRGB 与 WCAG 公式逐通道一致，换序不改变判级")
+    func sRGBChannels() throws {
+        func linear(_ value: Int) -> Double {
+            let u = Double(value) / 255
+            return u <= 0.04045 ? u / 12.92 : pow((u + 0.055) / 1.055, 2.4)
+        }
+        for i in 0...255 {
+            let a = ColorFormat.RGB(i, 255 - i, (i * 73) % 256)
+            let b = ColorFormat.RGB(a.g, a.b, a.r)
+            let y = 0.2126 * linear(a.r) + 0.7152 * linear(a.g) + 0.0722 * linear(a.b)
+            try #require(Contrast.relativeLuminance(a) == y)
+            try #require(Contrast.evaluate(fg: a, bg: b) == Contrast.evaluate(fg: b, bg: a))
+            try #require(Contrast.ratio(a, a) == 1)
+        }
     }
 }

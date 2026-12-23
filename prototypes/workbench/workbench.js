@@ -641,6 +641,7 @@ function render(hsv){
  $('#target').textContent=it.name;$('#target').title=describe(it)
  $('#selZoom').textContent='点选对象后返回工作台'
  paintReadout($('#paint'),color)
+ syncSample(color)
  $('#hex').value=color
  $('#groupLabel').hidden=it.siblings.length===1
  $('#group').checked=affected(it).length>1
@@ -788,6 +789,12 @@ function extract(){
  }
  return chosen
 }
+function syncSample(color){
+ const buttons=$$('#samples button')
+ const matches=buttons.filter(b=>b.dataset.color===color)
+ const active=matches.find(b=>b.matches(':hover,:focus-visible'))||matches.find(b=>b.ariaPressed==='true')||matches[0]
+ for(const b of buttons)b.ariaPressed=String(b===active)
+}
 function showSamples(points){
  samples=points.map(pt=>pt.c)
  $$('#ref i').forEach(n=>n.remove())
@@ -799,6 +806,7 @@ function showSamples(points){
   b.onpointerleave=()=>target.classList.remove('hot')
   return b
  }))
+ if(doc)syncSample(shown().color)
 }
 function sizeRef(){
  if(!canvas.width)return

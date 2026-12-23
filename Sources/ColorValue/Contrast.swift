@@ -20,13 +20,14 @@ enum Contrast {
         let largeAAA: Bool
     }
 
-    /// WCAG 相对亮度。
+    // 8 位 sRGB 只有 256 个输入。保留原公式和运算顺序，避免每次判级调用六次 pow。
+    private static let linear = (0...255).map { value in
+        let unit = Double(value) / 255
+        return unit <= 0.03928 ? unit / 12.92 : pow((unit + 0.055) / 1.055, 2.4)
+    }
+
     static func relativeLuminance(_ color: ColorFormat.RGB) -> Double {
-        func channel(_ value: Int) -> Double {
-            let unit = Double(value) / 255
-            return unit <= 0.03928 ? unit / 12.92 : pow((unit + 0.055) / 1.055, 2.4)
-        }
-        return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b)
+        0.2126 * linear[color.r] + 0.7152 * linear[color.g] + 0.0722 * linear[color.b]
     }
 
     /// 对比度比值，范围 1...21，与前后顺序无关。

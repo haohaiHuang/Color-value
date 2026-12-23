@@ -141,30 +141,14 @@ enum PanelToken {
         static let infoPopoverTitle = Font.system(size: 12, weight: .semibold)
         static let panelTitle = Font.system(size: 13, weight: .semibold)
         static let refNote = Font.system(size: 11.5)
-
-        enum family {
-            static let mono: [String] = ["ui-monospace", "SF Mono", "SFMono-Regular", "Menlo"]
-            static let sans: [String] = ["-apple-system", "BlinkMacSystemFont", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC"]
-        }
-
-        enum weight {
-        static let medium: Font.Weight = .medium
-        static let previewTitle: Font.Weight = .semibold
-        static let regular: Font.Weight = .regular
-        static let semibold: Font.Weight = .semibold
-        }
     }
 
     enum Kern {
         static let liveLabel: CGFloat = 0.13
         static let liveHex: CGFloat = -0.39
-        static let sectionTitle: CGFloat = 0.12
         static let valueLabel: CGFloat = 0.12
-        static let ratio: CGFloat = -0.68      // -0.02em × 34
         static let wingSection: CGFloat = 0.115 // 0.01em × 11.5
         static let swatchHex: CGFloat = 0.105   // 0.01em × 10.5
-
-        static let sectionLabel: CGFloat = 0.115
     }
 
     // MARK: - 圆角
@@ -179,27 +163,11 @@ enum PanelToken {
         static let segmentItem: CGFloat = 6
         static let preset: CGFloat = 6
         static let tag: CGFloat = 5
-        static let menu: CGFloat = 9
         /// 源行内联取色 chip（原型 span 12×12、border-radius 3）。
         static let anchor: CGFloat = 3
 
-        static let checkbox: CGFloat = 4
-        static let contrastRow: CGFloat = 10
         static let dropdownTrigger: CGFloat = 7
-        static let fillButton: CGFloat = 5
-        static let infoPopover: CGFloat = 10
-        static let livePreview: CGFloat = 12
-        static let menuItem: CGFloat = 5
-        static let panel: CGFloat = 16
-        static let picker: CGFloat = 12
-        static let roleSwatch: CGFloat = 6
-        static let settings: CGFloat = 12
-        static let settingsRow: CGFloat = 7
-        static let svArea: CGFloat = 8
         static let titleRowButton: CGFloat = 6
-        static let toast: CGFloat = 15
-        static let toastUndo: CGFloat = 11
-        static let tooltip: CGFloat = 6
     }
 
     // MARK: - 尺寸
@@ -209,9 +177,6 @@ enum PanelToken {
         static let content: CGFloat = 340
         static let previewHeight: CGFloat = 110
         static let titleRow: CGFloat = 32
-        static let pickButtonHeight: CGFloat = 24
-        static let pickButtonPadX: CGFloat = 10
-        static let pickButtonGap: CGFloat = 5
         static let brandMark: CGFloat = 26
         static let brandTitle: CGFloat = 22
         static let hueTrack: CGFloat = 5
@@ -225,160 +190,43 @@ enum PanelToken {
         /// 色值区余 ~218pt：HEX / RGB / HSL / OKLCH 完整显示，更长的按 … 截断。
         static let valueLabelWidth: CGFloat = 64
         static let copyButton: CGFloat = 32
-        static let smallButton: CGFloat = 24
-        static let fbSwatch: CGFloat = 164
-        static let resultMin: CGFloat = 56
         static let badge: CGFloat = 20
-        static let gradeLabelWidth: CGFloat = 30
-        static let segmentButtonHeight: CGFloat = 20
-        static let segmentPadX: CGFloat = 12
 
         enum attachedPanel {
-            static let contentWidth: CGFloat = 320
-            static let contrastDefaultHeight: CGFloat = 525
             static let contrastMinHeight: CGFloat = 460
-            static let gapToMain: CGFloat = 8
             static let padding: CGFloat = 16
             static let paletteHeight: CGFloat = 586
-            static let slideOffset: CGFloat = 8
             static let width: CGFloat = 352
         }
-        enum contextMenu {
-            static let itemHeight: CGFloat = 26
-            static let width: CGFloat = 176
-        }
-        enum contrast {
-            static let currentBar: CGFloat = 32
-            static let sampleMinHeight: CGFloat = 68
-            static let sampleSwatch: CGFloat = 34
-            static let topRow: CGFloat = 28
-        }
         enum dropdown {
-            static let itemHeight: CGFloat = 26
-            static let menuOffset: CGFloat = 4
-            static let menuPadding: CGFloat = 4
-            static let menuWidth: CGFloat = 132
             static let triggerHeight: CGFloat = 28
         }
-        enum fillButton {
-            static let height: CGFloat = 18
-            static let right: CGFloat = 3
-        }
-        enum infoButton {
-            static let size: CGFloat = 20
-        }
         enum infoPopover {
-            static let offset: CGFloat = 8
-            static let padding: CGFloat = 12
             static let width: CGFloat = 300
         }
-        enum input {
-            static let height: CGFloat = 32
-        }
-        enum livePreview {
-            static let height: CGFloat = 120
-            static let paddingX: CGFloat = 16
-            static let paddingY: CGFloat = 12
-        }
         enum mainPanel {
-            static let contentBase: CGFloat = 413
-            static let contentWidth: CGFloat = 340
-            static let heightAllRows: CGFloat = 725
-            static let heightDefault: CGFloat = 525
             static let heightFiveRows: CGFloat = 605
             /// 最多勾选色值格式数（= 能塞进固定面板高度的行数，用户新口径）。
             static let maxFormatCount: Int = 5
-            static let padding: CGFloat = 16
-            static let rowOffset: CGFloat = 8
-            static let rowStep: CGFloat = 40
-            static let valueAreaMin: CGFloat = 112
         /// 内容高下限（可见高再小也不低于此，避免窗口缩到不可用；审计 10 封顶分支）。
         static let minContentHeight: CGFloat = 320
-            static let width: CGFloat = 372
-        }
-        enum modifiedDot {
-            static let size: CGFloat = 8
         }
         enum palette {
-            static let checkRow: CGFloat = 24
-            static let checks: CGFloat = 92
-            static let closeButton: CGFloat = 24
-            static let exportRow: CGFloat = 32
-            static let harmonyRow: CGFloat = 88
-            static let harmonySwatch: CGFloat = 72
-            static let preview: CGFloat = 132
             static let refNote: CGFloat = 18
-            static let roleColumns: CGFloat = 3
-            static let roleName: CGFloat = 16
-            static let roleSwatch: CGFloat = 24
-            static let sourceRow: CGFloat = 28
-            static let swatchArea: CGFloat = 184
-            static let tintRow: CGFloat = 24
-            static let topRow: CGFloat = 28
-        }
-        enum picker {
-            static let height: CGFloat = 205
-            static let hueHeight: CGFloat = 18
-            static let hueThumb: CGFloat = 16
-            static let padding: CGFloat = 12
-            static let presetColumns: CGFloat = 12
-            static let svHeight: CGFloat = 96
-            static let svThumb: CGFloat = 14
-        }
-        enum settings {
-            static let checkbox: CGFloat = 16
-            static let nameWidth: CGFloat = 118
-            static let reorderButton: CGFloat = 22
-            static let row: CGFloat = 32
-            static let titleBar: CGFloat = 36
-            static let width: CGFloat = 360
-        }
-        enum titleRowButton {
-            static let height: CGFloat = 24
-            static let icon: CGFloat = 14
-            static let settings: CGFloat = 24
-        }
-        enum toast {
-            static let bottom: CGFloat = 150
-            static let height: CGFloat = 30
-            static let undoButton: CGFloat = 22
         }
     }
 
     // MARK: - 间距（交接稿 2.4）
 
     enum Space {
-        /// 通用小间距（保留原名；与刻度 scale8 同值）。
-        static let sm: CGFloat = 8
-        static let titleToArea: CGFloat = 8
-        static let toDivider: CGFloat = 16
-        static let titleToSwatch: CGFloat = 10
-        static let swatchToInput: CGFloat = 10
-        static let buttonsToLabel: CGFloat = 10
-        static let labelToResult: CGFloat = 18
-        static let resultToVerdict: CGFloat = 12
-        static let verdictPadTop: CGFloat = 10
         static let previewPadX: CGFloat = 16
         static let previewPadY: CGFloat = 12
-        static let gradeGap: CGFloat = 10
         static let tipPadX: CGFloat = 8
         static let tipPadY: CGFloat = 3
-        static let columnGap: CGFloat = 12
         static let rowGap: CGFloat = 8
-        static let copyGap: CGFloat = 6
-        static let buttonGap: CGFloat = 8
         static let fieldPadX: CGFloat = 10
 
-        static let paletteSectionGap: CGFloat = 12
-        static let paletteTopToSource: CGFloat = 10
-        static let panelPadding: CGFloat = 16
         static let pickerToValues: CGFloat = 16
-        static let presetGap: CGFloat = 6
-        static let roleCellGap: CGFloat = 8
-        static let tintRowGap: CGFloat = 2
-        static let titleRowButtonGap: CGFloat = 6
-        static let titleToPicker: CGFloat = 8
-        static let valueRowGap: CGFloat = 8
 
         /// 间距刻度（设计包 space.* 去重 7 档）：组件内距 / 行距 / 元素间距
         /// 一律引这组，视图里不再写死数字。
@@ -398,9 +246,7 @@ enum PanelToken {
 
     enum Wing {
         static let width: CGFloat = 352
-        static let height: CGFloat = 586
         static let pad: CGFloat = 16
-        static let content: CGFloat = 320
         /// 贴边阈值 = 352 + 8。
         static let need: CGFloat = 360
         static let radius: CGFloat = 16
@@ -439,61 +285,27 @@ enum PanelToken {
         static let ladder: CGFloat = 24
         static let ladderGap: CGFloat = 2
         static let harmony: CGFloat = 72
-        static let write: CGFloat = 20
-        static let writeInset: CGFloat = 2
-        static let writeInsetTall: CGFloat = 4
         static let warn: CGFloat = 14
         static let warnRing: CGFloat = 1.5
         static let warnOffsetX: CGFloat = 3
         static let warnOffsetY: CGFloat = -7
 
-        // 写入菜单
-        static let menuW: CGFloat = 124
-        static let menuPad: CGFloat = 4
-        static let menuHeader: CGFloat = 20
-        static let menuItem: CGFloat = 26
-        static let menuGap: CGFloat = 4
-
-        // Toast
-        static let toastH: CGFloat = 30
-        static let toastBottom: CGFloat = 60
-        static let toastUndo: CGFloat = 22
-
-        // 迷你产品界面预览
-
-        // 可读性自检
-        static let checkRow: CGFloat = 24
-        static let checkRatio: CGFloat = 58
-        static let inspect: CGFloat = 20
-
         // 导出
         static let exportBtn: CGFloat = 32
     }
 
-    // MARK: - v1.1 token 落盘（color-tool-v1.1-design-tokens 生成物，勿手改）
+    // MARK: - v1.1 组件与动效（完整清单见 color-tool-v1.1-design-tokens）
 
-    /// token: motion.*（ms 为原值，使用处 ÷1000；prose 项为行为规则记录）
+    /// token: motion.*（时长单位为毫秒）
     enum Motion {
-        static let buttonPressedScale: CGFloat = 0.95
-        static let closeDuration: Double = 160
-        static let copiedFeedback: Double = 1400
         static let easing: [Double] = [0.3, 0.7, 0.2, 1]
-        static let hoverReveal: Double = 120
-        static let livePreviewBackground = "background 80ms linear"
-        static let openDuration: Double = 220
         static let presetHoverScale: CGFloat = 1.12
-        static let reduceMotion = "系统开启「减弱动态效果」时：只做淡入淡出，位移与高度直接跳到目标值。原型未实现，真机必须实现。"
-        static let screenBottomSequence = "靠近屏幕底部需要上移时：先上移（closeDuration），再拉长（openDuration）；收起时先缩回，再在 closeDuration 后回到原位（用户中途拖动过则不回位）。"
         static let slideOffset: CGFloat = 8
         /// Toast 出现 / 消失上移 6px（交接稿 §5）。
         static let toastSlide: CGFloat = 6
-        static let swatchPressedScale: CGFloat = 0.98
-        static let syncRule = "面板展开 / 收起 / 互斥切换与主面板高度变化同时开始、同时结束；展开用 openDuration，收起与缩回用 closeDuration；主面板顶边固定。"
         static let toastFilled: Double = 6000
         static let toastRestoreAll: Double = 1400
         static let toastShort: Double = 1400
-        static let toastTransition: Double = 160
-        static let topTransition: Double = 160
     }
 
     /// token: default.*。pick → defaultPick、customBackground → defaultBack、
@@ -504,32 +316,13 @@ enum PanelToken {
 
         /// 勾选格式的持久化键（task-32 @AppStorage）。
         static let formatsStorageKey = "valueFormats"
-        static let paletteSource = "derive"
-        static let paletteStyle = "minimal"
-        static let paletteTab = "roles"
     }
 
     /// token: component.*（亮暗成对折叠为 dynamic；等值引用 semantic/现有成员）
     enum Component {
         enum attachedPanel {
-            static let background = PanelToken.panelBackground
             static let closeButton: CGFloat = 24
-            static let closeMotion = "反向，closeDuration + easing，结束后隐藏。"
             static let gapToMain: CGFloat = 8
-            static let heightRule = "H = max(主面板内容高, 当前面板自然高)；对比度自然高 contrastMinHeight，配色参考自然高 paletteHeight；两窗顶边、底边对齐。"
-            static let openMotion = "opacity 0→1，从主面板一侧 translateX slideOffset→0，openDuration + easing。"
-            static let padding: CGFloat = 16
-            static let radius: CGFloat = 16
-            static let shadowLight = "0 0 0 1px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05), 0 20px 44px -12px rgba(0,0,0,0.18)"
-            static let shadowDark = "0 0 0 1px rgba(255,255,255,0.09), 0 1px 2px rgba(0,0,0,0.4), 0 24px 48px -12px rgba(0,0,0,0.65)"
-            static let switchMotion = "互斥切换：同一面板内两层内容交叉淡化（opacity），高度按目标 H 过渡。"
-            static let width: CGFloat = 352
-        }
-        enum contextMenu {
-            static let implementation = "真机使用 SwiftUI .contextMenu 系统原生菜单；菜单项：复制 HEX / 用当前取色填入 / 还原此角色。"
-            static let itemHeight: CGFloat = 26
-            static let radius: CGFloat = 9
-            static let width: CGFloat = 176
         }
         enum contrastPanel {
             /// 前景色 / 背景色设置项与输入框等高。
@@ -537,19 +330,10 @@ enum PanelToken {
                 static let swatch: CGFloat = 30
                 static let swatchRadius = PanelToken.Radius.field
             }
-            static let defaultHeight: CGFloat = 525
-            static let fail = PanelToken.danger
-            static let invalidInputBorder = PanelToken.invalidBorder
-            static let minHeight: CGFloat = 460
-            static let pass = PanelToken.success
             /// 新值（包内未列）：顶行 ⓘ / × 图标字号。
             static let iconSize: CGFloat = 14
             static let titleStyle = Font.system(size: 14)
             static let topRow: CGFloat = 28
-            enum currentBar {
-                static let background = PanelToken.fieldBackground
-                static let height: CGFloat = 32
-            }
             enum row {
                 static let background = PanelToken.fieldBackground
                 static let radius: CGFloat = 10
@@ -574,16 +358,13 @@ enum PanelToken {
             static let menuPadding: CGFloat = 4
             static let menuRadius: CGFloat = 9
             static let menuWidth: CGFloat = 132
-            static let placement = "浮层右对齐触发按钮、向下展开；必须完整位于配色参考面板内部，不得越过面板边界。"
             static let textStyle = Font.system(size: 12, weight: .medium)
             static let triggerBackground = PanelToken.fieldBackground
             static let triggerBorder = PanelToken.hairline
             static let triggerForeground = PanelToken.textPrimary
             static let triggerHeight: CGFloat = 28
-            static let triggerRadius: CGFloat = 7
         }
         enum fillButton {
-            static let background = PanelToken.panelBackground
             /// 焦点环（2px 强调色外框、外偏 2，HANDOFF §4）——审计整改消除裸数字。
             static let focusRingWidth: CGFloat = 2
             static let focusRingOutset: CGFloat = 2
@@ -597,64 +378,25 @@ enum PanelToken {
             static let chipShadowRadius: CGFloat = 1
             static let chipShadowY: CGFloat = 0.5
             static let chipPadX: CGFloat = 6
-            static let disabledForeground = PanelToken.textTertiary
-            static let foreground = PanelToken.textPrimary
             static let height: CGFloat = 18
             static let labelStyle = Font.system(size: 10.5, weight: .semibold)
             static let radius: CGFloat = 5
-            static let reveal = "仅悬停或键盘聚焦到角色色块时显示（opacity 0→1，hoverReveal）；色阶 / 和谐色块没有此按钮。"
             static let right: CGFloat = 3
             // 原型 .cz-fill top: 4（短格）/ 6（长格），包内未单列。
-            static let topShort: CGFloat = 4
             static let topTall: CGFloat = 6
         }
         enum infoPopover {
-            static let background = PanelToken.panelBackground
-            static let border = PanelToken.hairline
-            static let buttonSize: CGFloat = 20
-            static let foreground = PanelToken.textPrimary
             static let headerLine = PanelToken.popoverHeaderLine
-            static let offset: CGFloat = 8
             static let padding: CGFloat = 12
             static let radius: CGFloat = 10
-            static let titleStyle = Font.system(size: 12, weight: .semibold)
-            static let tooltipBackground = PanelToken.tipBackground
-            static let widthRule = "浮层左右贴所在面板内容区边缘（与内容等宽），不越过面板边界；对比度面板向下展开，配色参考面板向上展开。"
         }
         enum mainPanel {
-            static let background = PanelToken.panelBackground
-            static let heightDefault: CGFloat = 525
-            static let padding: CGFloat = 16
-            static let radius: CGFloat = 16
-            static let shadowLight = "0 0 0 1px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05), 0 20px 44px -12px rgba(0,0,0,0.18)"
-            static let shadowDark = "0 0 0 1px rgba(255,255,255,0.09), 0 1px 2px rgba(0,0,0,0.4), 0 24px 48px -12px rgba(0,0,0,0.65)"
-            static let width: CGFloat = 372
-            enum extendedArea {
-                static let note: CGFloat = 586
-            }
             enum livePreview {
-                static let hairline = PanelToken.swatchHairline
-                static let height = Size.previewHeight
-                static let hexStyleKern = Kern.liveHex
-                static let labelStyle = Typography.liveLabel
-                static let labelStyleKern = Kern.liveLabel
-                static let paddingX: CGFloat = 16
-                static let paddingY: CGFloat = 12
-                static let radius = Radius.preview
-                /// 新包：实时色卡内不再显示 RGB / HSL 角标，只保留左上「实时取色」标签。
-                static let tags = "无。实时色卡内不再显示 RGB / HSL 角标，只保留左上「实时取色」标签。"
                 enum HexCopy {
-                    static let background = Color.clear
-                    static let copies = "当前色卡显示的 HEX（悬停预览时为预览色，否则为当前取色）。"
-                    static let element = "button"
-                    static let focusRing = "键盘聚焦时用色卡文字色描边 2pt，外偏 2pt。"
                     /// 焦点环 2px 外偏 2pt（外扩 padding 用）。
                     static let focusRingOutset: CGFloat = 2
                     static let editBorderWidth: CGFloat = 1.5
                     static let radius: CGFloat = 6
-                    /// tooltip「修改色值」/ 无障碍名「修改色值 %@」为可翻译文案，按惯例接 L10n；
-                    /// 编辑态描边宽 1.5pt（非法红边 / 正常墨色同宽）。
-                    static let tooltipPlacement = "tooltip 位于 HEX 上方 7px，左边缘与 HEX 左边缘对齐，保证不超出实时色卡；样式沿用 .ct-tip。"
                 }
             }
             enum picker {
@@ -662,44 +404,10 @@ enum PanelToken {
                 static let thumbRingWidth: CGFloat = 1
                 static let thumbWhiteRingWidth: CGFloat = 2
             }
-            enum titleRow {
-                static let gapAbove: CGFloat = 16
-                static let height: CGFloat = 24
-                static let titleColor = PanelToken.textSecondary
-                static let titleStyle = Font.system(size: 12, weight: .semibold)
-                static let titleStyleKern: CGFloat = 0.12
-            }
-            enum valueArea {
-                static let copyButton: CGFloat = 32
-                static let fieldBackground = PanelToken.fieldBackground
-                static let labelColor = PanelToken.textTertiary
-                static let labelWidth: CGFloat = 48
-                static let overflow = "单行显示，超出宽度省略号截断（white-space: nowrap; overflow: hidden; text-overflow: ellipsis）；复制内容始终是完整写法。"
-                static let rowGap: CGFloat = 8
-                static let rowHeight: CGFloat = 32
-                static let layout = "色值行全宽排列（行 + 行尾复制按钮），左侧不再有 72px 当前取色色块；色值区高度仍为 max(valueAreaMin, rowStep × n − rowOffset)，主面板高度不变。"
-                static let valueColor = PanelToken.textPrimary
-                }
-        }
-        enum palettePanel {
-            static let checks: CGFloat = 92
-            static let exportRow: CGFloat = 32
-            static let height: CGFloat = 586
-            static let preview: CGFloat = 132
-            static let sectionGap: CGFloat = 12
-            static let sectionLabelStyleKern: CGFloat = 0.115
-            static let sourceRow: CGFloat = 28
-            static let swatchArea: CGFloat = 184
-            static let topRow: CGFloat = 28
         }
         enum segmented {
-            static let background = PanelToken.fieldBackground
-            static let foreground = PanelToken.textSecondary
-            static let itemHeightLarge: CGFloat = 28
             static let itemRadius = Radius.segmentItem
             static let radius = Radius.segment
-            static let selectedBackground = PanelToken.accent
-            static let selectedForeground = PanelToken.onAccent
         }
         enum settingsWindow {
             static let background = PanelToken.panelBackground
@@ -713,10 +421,6 @@ enum PanelToken {
             static let statusStyle = Font.system(size: 11)
             /// 设置窗口内容高 = 主面板内容高（真机要求两窗等高：同为 605，窗口 633）。
             static let height: CGFloat = PanelToken.Size.mainPanel.heightFiveRows
-            static let implementation = "真机用 SwiftUI Settings 场景（⌘,）+ 标题行 SettingsLink；原型里画在主面板左侧只是示意。"
-            static let minEnabled: CGFloat = 1
-            static let radius: CGFloat = 12
-            static let reorderButton: CGFloat = 22
             static let sectionGap: CGFloat = titleGap * 2
             static let titleGap: CGFloat = 6
             static let rowHeight: CGFloat = 32
@@ -727,17 +431,6 @@ enum PanelToken {
             static let width: CGFloat = 360
         }
         enum swatch {
-            static let hairline = PanelToken.swatchHairline
-            static let harmonyHeight: CGFloat = 72
-            static let hexStyleKern: CGFloat = 0.105
-            static let inkRule = "色块上文字取 #FFFFFF 与 #000000 中对比度更高者（平局取白）。"
-            static let nameColor = PanelToken.textSecondary
-            static let nameHeight: CGFloat = 16
-            static let pressedScale: CGFloat = 0.98
-            static let radius: CGFloat = 6
-            static let roleHeight: CGFloat = 24
-            static let tintHeight: CGFloat = 24
-            static let warnRule = "仅角色配色页的 Primary：Primary 对 Bg 对比度 < 3:1 时显示「⚠ {比值}:1」。"
             enum modifiedDot {
                 static let color = PanelToken.accent
                 static let ring = PanelToken.panelBackground
@@ -764,11 +457,8 @@ enum PanelToken {
             static let bottom: CGFloat = 150
             static let foreground = PanelToken.tooltipText
             static let height: CGFloat = 30
-            static let motion = "出现 / 消失：opacity + 上移 6px，toastTransition；必须完整位于配色参考面板内部。"
-            static let radius: CGFloat = 15
             static let textStyle = Font.system(size: 12, weight: .medium)
             static let undoButtonHeight: CGFloat = 22
-            static let undoButtonRadius: CGFloat = 11
             /// 「撤销」悬停底（原型 hover 白 12%）。
             static let undoHoverBackground = plain("FFFFFF1F")
             static let undoForeground = PanelToken.undoText

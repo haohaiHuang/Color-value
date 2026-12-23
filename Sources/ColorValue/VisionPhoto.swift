@@ -297,6 +297,7 @@ actor Selection {
             const $ = () => null
             \(hybrid)
             function localArea(it) {
+                if (it.area?.amount === it.amount) return it.area
                 if (!protectedSurface) return Region.inspect(doc.image, it.point, it.amount)
                 // Keep the colour affinity gate, without growing similar colours
                 // back into objects that the second Vision pass excluded.
@@ -306,7 +307,11 @@ actor Selection {
             if (mode === 'ready') item.ai = {mask}
             if (mode === 'local') {
                 // Rank the three SAM candidates once. A missed seed still has a colour selection.
-                try { item.ai = selectMask(mask.buffer, doc, item) }
+                try {
+                    // selectMask ranks candidates against this same 50% colour region.
+                    item.area = Region.inspect(doc.image, point, 50)
+                    item.ai = selectMask(mask.buffer, doc, item)
+                }
                 catch { mode = 'similar' }
             }
             function exclude(area) {
@@ -331,6 +336,7 @@ actor Selection {
                     area = hybridArea(item)
                     exclude(area)
                 }
+                item.area = null
                 const out = data.slice()
                 Region.apply(out, data, area, rgb)
                 return {out: applyTints(out, following), mask: area.mask}

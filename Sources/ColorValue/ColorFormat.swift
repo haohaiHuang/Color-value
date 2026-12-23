@@ -5,9 +5,9 @@ import Foundation
 enum ColorFormat {
     /// 0...255 的整数分量。
     struct RGB: Equatable, Hashable {
-        var r: Int
-        var g: Int
-        var b: Int
+        let r: Int
+        let g: Int
+        let b: Int
 
         init(_ r: Int, _ g: Int, _ b: Int) {
             self.r = ColorFormat.clamp(r, 0, 255)
@@ -29,17 +29,16 @@ enum ColorFormat {
 
     // MARK: - RGB -> 文本
 
+    private static let digits = Array("0123456789ABCDEF".utf8)
+
     static func hexString(_ c: RGB) -> String {
-        String(format: "#%02X%02X%02X", c.r, c.g, c.b)
+        String(decoding: [35, digits[c.r >> 4], digits[c.r & 15],
+                              digits[c.g >> 4], digits[c.g & 15],
+                              digits[c.b >> 4], digits[c.b & 15]], as: UTF8.self)
     }
 
     static func rgbString(_ c: RGB) -> String {
         "RGB \(c.r), \(c.g), \(c.b)"
-    }
-
-    static func hslString(_ c: RGB) -> String {
-        let v = hsl(c)
-        return "HSL \(v.h), \(v.s)%, \(v.l)%"
     }
 
     // MARK: - 文本 -> RGB
@@ -285,14 +284,12 @@ enum ColorFormat {
 
     // MARK: SwiftUI / NSColor / Android
 
-    /// 0…1 分量三位小数（原型 `f3`，用 String(format:) 才有固定三位，插值 default 只是缺省值）。
-    private static func f3(_ channel: Int) -> String {
-        String(format: "%.3f", Double(channel) / 255)
-    }
+    /// RGB 构造时已经限定为 0…255，逐通道保留原来的三位小数。
+    private static let decimals = (0...255).map { String(format: "%.3f", Double($0) / 255) }
 
     /// `red: 0.447, green: 0.012, blue: 0.086`（原型 `f3(c.r)` 三通道带参数名）。
     private static func rgbArgs(_ color: RGB) -> String {
-        "red: \(f3(color.r)), green: \(f3(color.g)), blue: \(f3(color.b))"
+        "red: \(decimals[color.r]), green: \(decimals[color.g]), blue: \(decimals[color.b])"
     }
 
     /// `Color(red: 0.447, green: 0.012, blue: 0.086)`（show = copy，可直接编译）。
@@ -302,17 +299,17 @@ enum ColorFormat {
 
     /// 显示：`srgbRed: 0.447, green: 0.012, blue: 0.086`（无前缀）。
     static func nsColorString(_ color: RGB) -> String {
-        "srgbRed: \(f3(color.r)), green: \(f3(color.g)), blue: \(f3(color.b))"
+        "srgbRed: \(decimals[color.r]), green: \(decimals[color.g]), blue: \(decimals[color.b])"
     }
 
     /// 复制：`NSColor(srgbRed: 0.447, green: 0.012, blue: 0.086, alpha: 1)`。
     static func nsColorFullString(_ color: RGB) -> String {
-        "NSColor(srgbRed: \(f3(color.r)), green: \(f3(color.g)), blue: \(f3(color.b)), alpha: 1)"
+        "NSColor(srgbRed: \(decimals[color.r]), green: \(decimals[color.g]), blue: \(decimals[color.b]), alpha: 1)"
     }
 
     /// `0xFFRRGGBB`（show = copy）。
     static func androidString(_ color: RGB) -> String {
-        String(format: "0xFF%02X%02X%02X", color.r, color.g, color.b)
+        "0xFF" + hexString(color).dropFirst()
     }
 
     // MARK: - OKLCH（v1.1 色值行；公式与精度照原型 oklchOf / formatValue）

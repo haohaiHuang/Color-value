@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import ColorValue
 
@@ -139,5 +140,17 @@ struct ColorFormatTests {
         #expect(ColorFormat.copyString("hsb", pick) == "hsb(350, 97%, 45%)")
         #expect(ColorFormat.valueString("android", pick) == "0xFF720316")
         #expect(ColorFormat.copyString("android", pick) == "0xFF720316")
+    }
+
+    @Test("所有通道值的 HEX、Android 与往返解析一致，越界输入先限幅")
+    func byteFormatting() throws {
+        for i in [-1, Int.min] + Array(0...255) + [256, Int.max] {
+            let c = ColorFormat.RGB(i, 255 - (i & 255), (i &* 73) & 255)
+            let expected = String(format: "%02X%02X%02X", min(255, max(0, i)), c.g, c.b)
+            let hex = ColorFormat.hexString(c)
+            try #require(hex == "#" + expected)
+            try #require(ColorFormat.parseHex(hex) == c)
+            try #require(ColorFormat.androidString(c) == "0xFF" + expected)
+        }
     }
 }
