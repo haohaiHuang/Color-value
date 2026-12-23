@@ -6,12 +6,13 @@ import SwiftUI
 /// 全局面板按钮：按下缩放 0.95、加深底色（原型 .ct-btn:active）。
 struct PanelButtonStyle: ButtonStyle {
     var cornerRadius: CGFloat = PanelToken.Radius.button
+    var pressBackground: Color = PanelToken.buttonPressed
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
             .background(
-                configuration.isPressed ? PanelToken.buttonPressed : Color.clear,
+                configuration.isPressed ? pressBackground : Color.clear,
                 in: RoundedRectangle(cornerRadius: cornerRadius)
             )
             .contentShape(Rectangle())
@@ -61,19 +62,16 @@ struct CopyIconButton: View {
                 .foregroundStyle(hovering ? PanelToken.textPrimary : PanelToken.textSecondary)
                 .frame(width: size, height: size)
                 .background(
-                    hovering ? PanelToken.buttonHover : PanelToken.fieldBackground,
+                    hovering ? PanelToken.buttonHover : Color.clear,
                     in: RoundedRectangle(cornerRadius: PanelToken.Radius.button)
                 )
-                .overlay(
-                    RoundedRectangle(cornerRadius: PanelToken.Radius.button)
-                        .strokeBorder(PanelToken.hairline, lineWidth: 1)
-                )
-                .overlay(alignment: .top) {
+                .overlay(alignment: .topTrailing) {
                     TipBubble(text: done ? L10n.tr("已复制") : tip, visible: hovering || done)
                 }
                 .contentShape(RoundedRectangle(cornerRadius: PanelToken.Radius.button))
         }
         .buttonStyle(PanelButtonStyle())
+        .accessibilityLabel(tip)
         .onHover { hovering = $0 }
         .onDisappear { resetTask?.cancel() }
     }

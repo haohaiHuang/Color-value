@@ -4,13 +4,14 @@ import SwiftUI
 
 /// 「设置」窗口（宽 `settingsWindow.width` 360，⌘, + 标题行 ⚙ 共用）：
 /// 标题「设置」→ 外观（跟随系统 / 亮色 / 暗色）→ 语言（中文 / English）
-/// → 色值格式（8 行，仅勾选，不排序）→ 底部状态「已勾选 n / 8」。
+/// → 启动时打开 → 色值格式（8 行，仅勾选，不排序）→ 底部状态「已勾选 n / 8」。
 /// 勾选至少保留 1 项、最多 5 项（锁定时置灰）。
 struct SettingsView: View {
     @ObservedObject var model: PanelModel
 
     @AppStorage("appearance") private var appearance = "system"
     @AppStorage("language") private var language = "zh"
+    @AppStorage(LaunchDestination.key) private var launchDestination = LaunchDestination.picker.rawValue
     @State private var hovering: String?
 
     // 计算属性：切语言后 body 重算才会取到新译文（存量 let 只算一次，真机踩到）。
@@ -26,6 +27,13 @@ struct SettingsView: View {
         [("zh", "中文"), ("en", "English")]
     }
 
+    private var launchDestinationOptions: [(value: String, title: String)] {
+        [
+            (LaunchDestination.picker.rawValue, language == "en" ? "ColorValue" : "拾色"),
+            (LaunchDestination.studio.rawValue, "Studio")
+        ]
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             titleBar
@@ -35,10 +43,7 @@ struct SettingsView: View {
             width: PanelToken.Component.settingsWindow.width,
             height: PanelToken.Component.settingsWindow.height
         )
-        .background(PanelToken.Component.settingsWindow.background)
-        .clipShape(
-            RoundedRectangle(cornerRadius: PanelToken.Component.settingsWindow.radius)
-        )
+        .background(PanelToken.Component.settingsWindow.background.ignoresSafeArea())
         .task {
             // 本会话首次打开时把默认值落盘（@AppStorage 首帧不闪默认）。
             if PanelModel.enabledFormatsStorage.isEmpty {
@@ -62,7 +67,7 @@ struct SettingsView: View {
         }
         .frame(height: PanelToken.Component.settingsWindow.titleBar)
         // 真机反馈：窗口自带原生红绿灯关闭按钮，右上角自绘 × 去掉。
-        .overlay(alignment: .bottom) { Divider() }
+        .overlay(alignment: .bottom) { Rectangle().fill(PanelToken.hairline).frame(height: 1) }
     }
 
     private var content: some View {
@@ -89,6 +94,16 @@ struct SettingsView: View {
                 MenuController.shared.applyLanguage(value)
             }
 
+            sectionTitle(L10n.tr("启动时打开")).padding(.top, PanelToken.Component.settingsWindow.sectionGap)
+            WingSegment(
+                options: launchDestinationOptions.map {
+                    WingSegmentOption(value: $0.value, label: $0.title)
+                },
+                selection: launchDestination
+            ) { value in
+                launchDestination = value
+            }
+
             sectionTitle(L10n.tr("色值格式")).padding(.top, PanelToken.Component.settingsWindow.sectionGap)
             Text(L10n.tr("勾选主面板显示的色值行。至少保留 1 项，最多 5 项。"))
                 .font(PanelToken.Component.settingsWindow.hintStyle)
@@ -110,11 +125,11 @@ struct SettingsView: View {
     }
 
     /// 分区标题：纯文字（真机反馈：圆角浅底条像按钮，不符合设置项规范）。
-    /// 标题→设置项间距 `titleGap`(6)；组与组之间 `sectionGap`(16) ≥ 2×6。
+    /// 相邻设置组的间距为标题与选项间距的两倍。
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
             .font(PanelToken.Component.settingsWindow.rowStyle)
-            .foregroundStyle(PanelToken.textSecondary)
+            .foregroundStyle(PanelToken.textPrimary)
             .padding(.bottom, PanelToken.Component.settingsWindow.titleGap)
     }
 
@@ -132,7 +147,7 @@ struct SettingsView: View {
                 .frame(width: 118, alignment: .leading)
             Text(ColorFormat.formatHint(key))
                 .font(PanelToken.Component.settingsWindow.hintStyle)
-                .foregroundStyle(PanelToken.textTertiary)
+                .foregroundStyle(PanelToken.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -191,6 +206,6 @@ struct SettingsView: View {
         .font(PanelToken.Component.settingsWindow.statusStyle)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
-        .foregroundStyle(PanelToken.textTertiary)
+        .foregroundStyle(PanelToken.textPrimary)
     }
 }

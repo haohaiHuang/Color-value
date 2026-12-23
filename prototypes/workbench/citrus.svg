@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" font-family="-apple-system, PingFang SC, sans-serif">
+  <defs>
+    <clipPath id="fruit">
+      <ellipse cx="514" cy="314" rx="158" ry="145"/>
+      <circle cx="383" cy="385" r="112"/>
+    </clipPath>
+    <filter id="pulp" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <rect width="720" height="560" fill="#FFEFCC" data-name="海报纸张" data-key="paper"/>
+  <text x="38" y="49" font-size="18" letter-spacing="3" font-weight="650" fill="#154B36" data-name="季节标语">冬日限定</text>
+  <text x="682" y="49" text-anchor="end" font-size="17" letter-spacing="2" font-weight="650" fill="#154B36" data-name="市集期数">VOL. 03</text>
+  <path d="M38 69H682" stroke="#154B36" stroke-width="2" data-line="海报横线"/>
+  <text x="33" y="174" font-family="Songti SC,STSong,serif" font-size="89" font-weight="900" letter-spacing="-2" fill="#154B36" data-name="市集标题" data-key="heading"><tspan x="33">柑橘</tspan><tspan x="33" y="267">市集</tspan></text>
+  <text x="37" y="324" font-family="Baskerville,Georgia,serif" font-weight="600" font-style="italic" font-size="41" fill="#922B15" data-name="英文刊名"><tspan x="37">Citrus</tspan><tspan x="37" y="362">Market</tspan></text>
+  <text x="40" y="437" font-weight="700" font-size="29" fill="#154B36" data-name="开市日期">12.14 — 15</text>
+  <text x="40" y="470" font-size="17" font-weight="600" letter-spacing="1.2" fill="#154B36" data-name="开市时间">10:00 — 17:00</text>
+  <path d="M250 487Q333 463 448 479T672 478Q702 503 570 503T250 487Z" fill="#E5BC7C" data-name="果实投影"/>
+  <path d="M510 176C538 118 620 82 690 104C658 170 595 191 510 176Z" fill="#174F37" data-name="右上叶片"/>
+  <path d="M494 172C506 114 432 67 342 88C377 145 410 174 494 172Z" fill="#47733B" data-name="叶片" data-key="leaf"/>
+  <path d="M495 177Q451 128 376 101M535 164Q605 119 669 111" fill="none" stroke="#D7CE7B" stroke-width="3" data-line="叶脉"/>
+  <path d="M506 206Q537 140 505 93" stroke="#51472B" stroke-linecap="round" stroke-width="11" fill="none" data-line="果梗"/>
+  <path d="M473 164C538 147 619 174 651 223C701 301 672 407 611 438C516 490 396 464 360 379C329 308 343 196 432 172Q451 166 473 164Z" fill="#ED5720" data-name="橘皮" data-key="orange"/>
+  <path d="M652 227Q703 333 603 400T380 393Q425 482 553 457Q699 438 677 289Q673 250 652 227Z" fill="#C63B19" data-name="背光面"/>
+  <path d="M485 175L459 165L488 162L504 149L508 165L536 173L507 179L495 195L493 178L471 185Z" fill="#174F37" data-name="果蒂"/>
+  <path d="M504 166Q456 200 418 277Q360 340 248 297Q284 197 356 180Q423 164 504 166Z" fill="#175A3C" data-name="垂叶"/>
+  <path d="M275 287Q384 258 480 176M333 267Q332 239 352 213M385 237Q417 239 435 233M310 276L304 257M353 257L385 267" fill="none" stroke="#91A352" stroke-width="2.5" data-line="垂叶纹"/>
+  <path d="M562 224l4-9m15 13 5-6m19 22 4-6m-54 18 3-5m20 15 4-6m33 23 5-8m-24 19 2-4m-51 14 5-7m18 17 2-3m56 6 2-4m-34 23 4-5m-46 19 2-4m-50-80 2-4m24-35 2-5" fill="none" stroke="#FFB139" stroke-width="5" stroke-linecap="round" data-line="橘皮斑点"/>
+  <path d="M315 391Q258 371 223 396Q250 443 321 435Z" fill="#3D723C" data-name="左下叶片"/>
+  <circle cx="383" cy="385" r="112" fill="#DB461D" data-name="切面外皮"/>
+  <circle cx="383" cy="385" r="104" fill="#FFF1C1" data-name="切面白瓤"/>
+  <path d="M377 372L341 305Q338 299 345 297Q379 282 408 294Q415 296 412 302L388 372Q384 380 377 372Z
+   M395 375L421 306Q424 299 430 303Q461 322 473 353Q475 360 467 360L398 383Q390 383 395 375Z
+   M399 389L469 369Q478 366 478 374Q481 406 466 430Q463 435 457 432L396 396Q388 392 399 389Z
+   M393 402L452 439Q459 443 454 449Q431 473 401 478Q393 479 393 471L386 407Q384 397 393 402Z
+   M379 406L385 470Q386 479 377 479Q346 478 320 456Q315 452 321 447L371 402Q378 396 379 406Z
+   M365 396L313 441Q308 446 304 439Q286 412 288 382Q289 376 296 377L362 388Q372 389 365 396Z
+   M364 380L297 369Q290 368 292 362Q302 329 328 310Q334 306 337 313L371 374Q375 382 364 380Z" fill="#FF922D" data-name="果肉" data-key="slice"/>
+  <path d="M382 353l-4-40m45 43 24-15m-23 58 31 12m-47 19 9 24m-60-20-13 15m-23-42 24-5m-16-54 19 13" stroke="#FFD26A" stroke-width="4" stroke-linecap="round" fill="none" data-line="果瓣纤维"/>
+  <path d="M269 173Q246 148 262 135Q277 127 282 154Q299 126 311 144Q319 156 294 167Q326 173 310 191Q299 201 283 181Q284 208 264 201Q251 197 266 177Q241 189 237 171Q235 156 269 173Z" fill="#FFFCED" data-name="橘花"/>
+  <circle cx="277" cy="169" r="10" fill="#F19921" data-name="花蕊"/>
+  <path d="M38 508H682" stroke="#154B36" stroke-width="2" data-line="海报横线"/>
+  <text x="39" y="541" font-size="17" font-weight="600" letter-spacing="2" fill="#154B36" data-name="地址">南岸果园　·　石桥路 16 号</text>
+  <text x="682" y="541" text-anchor="end" font-size="16" font-weight="600" letter-spacing="2" fill="#154B36" data-name="入场说明">免费入场</text>
+  <rect x="220" y="75" width="500" height="431" clip-path="url(#fruit)" filter="url(#pulp)" opacity=".15" pointer-events="none"/>
+</svg>

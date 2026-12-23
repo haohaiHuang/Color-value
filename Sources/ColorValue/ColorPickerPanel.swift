@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// §2.2 调色器（原型 picker 区）：SV 色板 + 色相条 + 12 常用色。
-/// 固定高 205、内边距 12；**常驻显示、只编辑当前取色**。
+/// SV 色板填充剩余高度；**常驻显示、只编辑当前取色**。
 /// 头部已精简（task-27 三轮验收反馈）：模式分段与顶端 hex 均删——
 /// hex 与顶部实时色卡大字重复，毫无意义（用户原话）。
 struct ColorPickerPanel: View {
@@ -14,28 +14,12 @@ struct ColorPickerPanel: View {
     @State private var pendingHue: Double?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(spacing: PanelToken.Space.scale12) {
             svArea
-                .padding(.top, PanelToken.Space.pickerSVTop)
             hueArea
-                .padding(.top, PanelToken.Space.pickerHueTop)
-
-            Spacer(minLength: 0)
-
             presetGrid
                 .onDisappear { hoverPreset = nil }
         }
-        .padding(PanelToken.Size.pickerPad)
-        .frame(height: PanelToken.Size.pickerHeight)
-        .frame(maxWidth: .infinity)
-        .background(
-            PanelToken.fieldBackground,
-            in: RoundedRectangle(cornerRadius: PanelToken.Radius.preview)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: PanelToken.Radius.preview)
-                .strokeBorder(PanelToken.hairline, lineWidth: 1)
-        )
     }
 
     private var hsv: ColorFormat.HSV {
@@ -83,14 +67,13 @@ struct ColorPickerPanel: View {
                         }
                 )
         }
-        .frame(height: PanelToken.Size.svHeight)
-        .frame(maxWidth: .infinity)
-        .background(svGradient)
-        .overlay(
-            RoundedRectangle(cornerRadius: PanelToken.Radius.field)
-                .strokeBorder(PanelToken.swatchHairline, lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: PanelToken.Radius.field))
+        .background {
+            svGradient.clipShape(RoundedRectangle(cornerRadius: PanelToken.Radius.field))
+                .overlay {
+                    RoundedRectangle(cornerRadius: PanelToken.Radius.field)
+                        .strokeBorder(PanelToken.swatchHairline, lineWidth: 1)
+                }
+        }
     }
 
     /// 原型：`to top,#000,transparent` 叠 `to right,#fff,hsl(h,100%,50%)`。
@@ -152,12 +135,13 @@ struct ColorPickerPanel: View {
         }
         .frame(height: PanelToken.Size.hueHeight)
         .frame(maxWidth: .infinity)
-        // 只裁渐变底色，不裁整块：滑块到两端时溢出轨道不被切（原型同）。
-        .background(hueGradient.clipShape(RoundedRectangle(cornerRadius: PanelToken.Radius.hue)))
-        .overlay(
-            RoundedRectangle(cornerRadius: PanelToken.Radius.hue)
-                .strokeBorder(PanelToken.swatchHairline, lineWidth: 1)
-        )
+        // 细轨道保留完整的 18pt 拖拽区，滑块与两端的映射不变。
+        .background {
+            hueGradient
+                .frame(height: PanelToken.Size.hueTrack)
+                .clipShape(Capsule())
+                .overlay { Capsule().strokeBorder(PanelToken.swatchHairline, lineWidth: 1) }
+        }
     }
 
     private var hueGradient: some View {
@@ -213,11 +197,11 @@ private struct PresetCell: View {
             Color(color)
                 .aspectRatio(1, contentMode: .fit)
                 .overlay(
-                    RoundedRectangle(cornerRadius: PanelToken.Radius.preset)
+                    Circle()
                         .strokeBorder(PanelToken.swatchHairline, lineWidth: 1)
                 )
-                .clipShape(RoundedRectangle(cornerRadius: PanelToken.Radius.preset))
-                .scaleEffect(hovering ? 1.12 : 1)
+                .clipShape(Circle())
+                .scaleEffect(hovering ? PanelToken.Motion.presetHoverScale : 1)
         }
         .buttonStyle(.plain)
         // 审计 D2：常用色格给出具体颜色名（原只有裸色块无名称）。

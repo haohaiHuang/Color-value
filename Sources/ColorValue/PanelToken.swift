@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// 设计 token 落盘（两层来源）：
+/// 设计 token 来源（工作台共同组件以 Studio 定稿为准）：
 /// - v1.1 基准：`color-tool-v1.1-design-tokens/tokens/design-tokens.json`（DTCG 655 项，
 ///   新包已删 `gen_paneltoken_swift.py`，本轮手工对照 `tokens/tokens.css` 落盘），primitive 层值已并入 semantic、
 ///   palette 层落盘在 PaletteEngine，均不在此重复；6 项 changed 已按 token 值改写。
@@ -12,45 +12,36 @@ enum PanelToken {
 
     // MARK: - 颜色（浅色 / 深色）
 
-    static let panelBackground = dynamic("#FFFFFF", "#202022")
-    static let fieldBackground = dynamic("#F5F5F7", "#2A2A2D")
-    static let textPrimary = dynamic("#1D1D1F", "#F5F5F7")
-    // 审计 D1：小字号标签（色值名称 / 等级标签 / 格式说明）对字段底与面板底都要 ≥ 4.5:1；
-    // 亮色二级同步加深一档保住「主 > 次 > 三」层级（原 #6E6E73 仅 4.66，三级的 #98989D 2.64 不够）。
-    static let textSecondary = dynamic("#5A5A5F", "#A1A1A6")
-    static let textTertiary = dynamic("#6E6E73", "#949499")
-    static let hairline = dynamic("#0000001A", "#FFFFFF1F")
-    static let swatchHairline = dynamic("#0000001F", "#FFFFFF3D")
-    static let tipBackground = dynamic("1E1E20F0", "3A3A3CFA")
-    static let accent = dynamic("#007AFF", "#0A84FF")
-    static let success = dynamic("#1A7F37", "#32D74B")
-    static let successBadge = dynamic("#1A7F371F", "#32D74B29")
-    static let danger = dynamic("#D1242F", "#FF453A")
-    static let dangerBadge = dynamic("#D1242F1A", "#FF453A2E")
-    static let invalidBorder = dynamic("#FF453A", "#FF453A")
-    static let segmentSelected = dynamic("#FFFFFF", "#FFFFFF29")
-    static let buttonHover = dynamic("#0000000D", "#FFFFFF14")
-    static let buttonPressed = dynamic("#00000017", "#FFFFFF24")
+    // Studio 定稿的暖灰面板、白色控件与墨色操作。暗色延续原生外观，按相同层级反转。
+    static let panelBackground = dynamic("#F7F7F5", "#20201F")
+    static let fieldBackground = dynamic("#FFFFFF", "#2C2C2A")
+    static let textPrimary = dynamic("#171715", "#FAFAF8")
+    static let textSecondary = dynamic("#41403C", "#DDDDD8")
+    static let textTertiary = dynamic("#5F5D58", "#B8B7B0")
+    static let hairline = dynamic("#1C1B1912", "#FFFFFF1C")
+    static let controlEdge = dynamic("#1C1B191B", "#FFFFFF26")
+    static let swatchHairline = dynamic("#1C1B1917", "#FFFFFF30")
+    static let tipBackground = dynamic("#242422F5", "#41403CFA")
+    static let accent = dynamic("#242422", "#F4F4EF")
+    static let onAccent = dynamic("#FAFAF8", "#242422")
+    static let success = dynamic("#19472F", "#A6E6BF")
+    static let successBadge = dynamic("#245A4017", "#88D5A81F")
+    static let danger = dynamic("#753812", "#FFCAA5")
+    static let dangerBadge = dynamic("#914B1F16", "#FFB17B1F")
+    static let invalidBorder = dynamic("#C0372A", "#FF8072")
+    static let buttonHover = dynamic("#1C1B190B", "#FFFFFF14")
+    static let buttonPressed = dynamic("#1C1B191B", "#FFFFFF24")
 
     // 展开翼（交接稿 color-tool-v2-handoff §3.3 / §5）
     /// 展开翼外圈 1px 描边（面板投影的 0 0 0 1px 层）。
     static let wingRing = dynamic("#00000014", "#FFFFFF17")
-    /// ⚠ 角标底色（浅 #9A6700 / 深 #C27A00）。
-    static let warnBadge = dynamic("#9A6700", "#C27A00")
+    /// 警示角标底色，固定搭配白字。
+    static let warnBadge = plain("#753812")
     /// Toast「撤销」文字（两套同色）。
-    static let undoText = dynamic("#64B5FF", "#64B5FF")
+    static let undoText = plain("#FAFAF8")
 
     static let popoverHeaderLine = dynamic("0000001A", "FFFFFF24")
     static let tooltipText = dynamic("FFFFFF", "FFFFFF")
-
-    /// 配色参考·可读性自检徽章色：随**配色明/暗**（model.mode）切换，不随系统外观，
-    /// 故用 RGB 对（值与 success / danger 相同；原写散在 WingSections）。
-    static let checkPassRGB = (
-        light: ColorFormat.RGB(0x1A, 0x7F, 0x37), dark: ColorFormat.RGB(0x32, 0xD7, 0x4B)
-    )
-    static let checkFailRGB = (
-        light: ColorFormat.RGB(0xD1, 0x24, 0x2F), dark: ColorFormat.RGB(0xFF, 0x45, 0x3A)
-    )
 
     /// SwiftUI 阴影（原散落各视图的 `.black.opacity + radius + y` 收此一处；
     /// 设计包只有 CSS 字符串 shadowLight/Dark，这两者是具名阴影的落盘）。
@@ -65,21 +56,33 @@ enum PanelToken {
         static let infoPopover = ShadowSpec(color: ink.opacity(0.22), radius: 14, y: 6)
         static let dropdownMenu = ShadowSpec(color: ink.opacity(0.22), radius: 12, y: 8)
         static let dropdownTrigger = ShadowSpec(color: ink.opacity(0.16), radius: 1, y: 1)
-        static let segmentSelected = ShadowSpec(color: ink.opacity(0.14), radius: 2, y: 1)
-        static let segmentSelectedSoft = ShadowSpec(color: ink.opacity(0.06), radius: 0.5, y: 0)
         static let toast = ShadowSpec(color: ink.opacity(0.28), radius: 9, y: 6)
-        static let thumbSV = ShadowSpec(color: ink.opacity(0.35), radius: 5, y: 2)
-        static let thumbHue = ShadowSpec(color: ink.opacity(0.3), radius: 5, y: 2)
+        static let thumbSV = ShadowSpec(color: ink.opacity(0.20), radius: 3, y: 1)
+        static let thumbHue = thumbSV
     }
 
-    /// 实时预览文字自适应：与纯白对比更高时用白（平局取白）。
-    /// 实时色卡 / 色块上的对比墨色（深字 / 白字）——原散落的 Color(red: 17/255…) 收此一处。
-    static let liveInkDark = Color(red: 17 / 255, green: 17 / 255, blue: 19 / 255)
+    // 与 Studio 一致，直接在动态原色上使用黑白中对比度更高的文字。
+    static let liveInkDark = Color.black
     static let liveInkLight = Color.white
 
     static func liveInkIsWhite(_ color: ColorFormat.RGB) -> Bool {
         Contrast.ratio(color, ColorFormat.RGB(255, 255, 255))
-            >= Contrast.ratio(color, ColorFormat.RGB(17, 17, 19))
+            >= Contrast.ratio(color, ColorFormat.RGB(0, 0, 0))
+    }
+
+    struct SwatchReadout {
+        let foreground: ColorFormat.RGB
+        let backing: ColorFormat.RGB?
+    }
+
+    static func swatchReadout(_ color: ColorFormat.RGB, minimum: Double = Contrast.normalAAA) -> SwatchReadout {
+        let blackInk = ColorFormat.RGB(0, 0, 0)
+        let whiteInk = ColorFormat.RGB(255, 255, 255)
+        let white = liveInkIsWhite(color)
+        let foreground = white ? whiteInk : blackInk
+        let backing = Contrast.ratio(color, foreground) < minimum
+            ? (white ? blackInk : whiteInk) : nil
+        return SwatchReadout(foreground: foreground, backing: backing)
     }
 
     // MARK: - 常用色与默认值（顺序固定，见交接稿 2.1）
@@ -89,32 +92,31 @@ enum PanelToken {
         "#5E5CE6", "#BF5AF2", "#FF375F", "#8E8E93", "#1D1D1F", "#FFFFFF"
     ].compactMap(ColorFormat.parseHex)
 
-    static let defaultPick = ColorFormat.RGB(0x72, 0x03, 0x16)
-    // 对比度面板真机改版（用户口径）：前景色默认纯黑、背景色默认纯白。
-    static let defaultFront = ColorFormat.RGB(0, 0, 0)
+    static let defaultPick = ColorFormat.RGB(0x46, 0x67, 0x88)
+    static let defaultFront = defaultPick
     static let defaultBack = ColorFormat.RGB(255, 255, 255)
 
     // MARK: - 字号与字距
 
     // 不能叫 `Type`——`foo.Type` 会被 Swift 的 metatype 语法/成员冲突规则拒绝。
     enum Typography {
-        static let liveLabel = Font.system(size: 11, weight: .semibold)
-        static let liveHex = Font.system(size: 32, weight: .semibold, design: .monospaced)
-        static let sectionTitle = Font.system(size: 12, weight: .semibold)
-        static let pickButton = Font.system(size: 12, weight: .medium)
-        static let valueLabel = Font.system(size: 10.5, weight: .semibold, design: .monospaced)
-        // task-28 对比度附着面板（原型 contrastRow / grades / sample，包内未单列）
-        // 规范收敛：原 15/10 归回 8 档内（13 / 10.5）。
-        static let contrastNum = Font.system(size: 13, weight: .semibold, design: .monospaced)
-        static let gradeLabel = Font.system(size: 10.5)
-        static let gradeMark = Font.system(size: 10.5, weight: .semibold)
-        static let rowBgHex = Font.system(size: 12, weight: .medium, design: .monospaced)
+        static let brand = Font.system(size: 20, design: .serif)
+        static let liveLabel = Font.system(size: 13)
+        static let liveHex = Font.system(size: 26).monospacedDigit()
+        static let sectionTitle = Font.system(size: 13)
+        static let pickButton = Font.system(size: 12)
+        static let valueLabel = Font.system(size: 12)
+        static let contrastNum = Font.system(size: 17).monospacedDigit()
+        static let specimen = Font.system(size: 22, design: .serif)
+        static let gradeLabel = Font.system(size: 11)
+        static let gradeMark = Font.system(size: 11)
+        static let rowBgHex = Font.system(size: 12).monospacedDigit()
         // 规范例外：WCAG 样张必须 14pt（正文）/ 18pt（大字），属语义固定值。
         static let sampleBodyRegular = Font.system(size: 14)
         static let sampleBodySemibold = Font.system(size: 14, weight: .semibold)
         static let sampleLargeRegular = Font.system(size: 18)
         static let sampleLargeSemibold = Font.system(size: 18, weight: .semibold)
-        static let valueText = Font.system(size: 12.5, design: .monospaced)
+        static let valueText = Font.system(size: 13)
         static let tip = Font.system(size: 11, weight: .medium)
         // 图标字号也走字阶（SF Symbols 用 font 定尺寸）：全部落在 8 档内，替换原写死的 9/11b/12/13/14。
         static let iconMark = Font.system(size: 9.5, weight: .semibold)
@@ -123,16 +125,16 @@ enum PanelToken {
         static let iconSmall = Font.system(size: 13)
 
         // 配色参考展开翼（§5 逐组件字号）
-        static let wingSegment = Font.system(size: 11.5, weight: .medium)
-        /// 源行内联取色 chip 的 #HEX（原型 span：mono 11/600）。
-        static let chipHex = Font.system(size: 11, weight: .semibold, design: .monospaced)
-        static let swatchHex = Font.system(size: 10.5, weight: .medium, design: .monospaced)
+        static let wingSegment = Font.system(size: 12)
+        /// 来源行的取色读数。
+        static let chipHex = Font.system(size: 11.5).monospacedDigit()
+        static let swatchHex = Font.system(size: 11.5)
         static let ladderLabel = Font.system(size: 10.5, weight: .medium)
-        static let roleName = Font.system(size: 11, weight: .medium)
+        static let roleName = Font.system(size: 11.5)
         static let warn = Font.system(size: 9.5, weight: .semibold)
-        static let wingSection = Font.system(size: 11.5, weight: .semibold)
-        static let checkRatio = Font.system(size: 12, weight: .semibold, design: .monospaced)
-        static let exportBtn = Font.system(size: 12, weight: .medium)
+        static let wingSection = Font.system(size: 13)
+        static let checkRatio = Font.system(size: 12).monospacedDigit()
+        static let exportBtn = Font.system(size: 12.5)
 
         static let fillButton = Font.system(size: 10.5, weight: .semibold)
         static let infoPopoverTable = Font.system(size: 11)
@@ -154,10 +156,10 @@ enum PanelToken {
     }
 
     enum Kern {
-        static let liveLabel: CGFloat = 0.22   // 0.02em × 11
-        static let liveHex: CGFloat = -0.32    // -0.01em × 32
+        static let liveLabel: CGFloat = 0.13
+        static let liveHex: CGFloat = -0.39
         static let sectionTitle: CGFloat = 0.12
-        static let valueLabel: CGFloat = 0.21  // 0.02em × 10.5
+        static let valueLabel: CGFloat = 0.12
         static let ratio: CGFloat = -0.68      // -0.02em × 34
         static let wingSection: CGFloat = 0.115 // 0.01em × 11.5
         static let swatchHex: CGFloat = 0.105   // 0.01em × 10.5
@@ -168,17 +170,15 @@ enum PanelToken {
     // MARK: - 圆角
 
     enum Radius {
-        static let preview: CGFloat = 12
+        static let preview: CGFloat = 10
         static let swatch: CGFloat = 12
-        static let field: CGFloat = 8
-        static let button: CGFloat = 8
+        static let field: CGFloat = 7
+        static let button: CGFloat = 7
         static let pickButton: CGFloat = 6
-        static let segment: CGFloat = 7
-        static let segmentItem: CGFloat = 5
+        static let segment: CGFloat = 8
+        static let segmentItem: CGFloat = 6
         static let preset: CGFloat = 6
         static let tag: CGFloat = 5
-        /// 高度 18 下胶囊圆角 = 半高（原型 12 高配 6），滑块到两端贴合胶囊头。
-        static let hue: CGFloat = 9
         static let menu: CGFloat = 9
         /// 源行内联取色 chip（原型 span 12×12、border-radius 3）。
         static let anchor: CGFloat = 3
@@ -207,17 +207,16 @@ enum PanelToken {
     enum Size {
         static let panelPad: CGFloat = 16
         static let content: CGFloat = 340
-        static let previewHeight: CGFloat = 120
-        static let titleRow: CGFloat = 24
+        static let previewHeight: CGFloat = 110
+        static let titleRow: CGFloat = 32
         static let pickButtonHeight: CGFloat = 24
         static let pickButtonPadX: CGFloat = 10
         static let pickButtonGap: CGFloat = 5
-        static let pickerHeight: CGFloat = 205
-        static let pickerPad: CGFloat = 12
-        static let svHeight: CGFloat = 96
+        static let brandMark: CGFloat = 26
+        static let brandTitle: CGFloat = 22
+        static let hueTrack: CGFloat = 5
         static let svThumb: CGFloat = 14
-        /// 真机反馈：12 时 16pt 滑块被裁；20 时白环与轨道内边之间看着有缝隙。
-        /// 18 = 滑块外径（16 圆 + 上下各 1pt 外环）= 轨道外高；轨道内高 16 正好贴白环外缘。
+        /// 18pt 拖拽区域容纳 16pt 滑块及外环，细轨道仅绘制在中线。
         static let hueHeight: CGFloat = 18
         static let hueThumb: CGFloat = 16
         static let presetGap: CGFloat = 6
@@ -351,9 +350,7 @@ enum PanelToken {
     enum Space {
         /// 通用小间距（保留原名；与刻度 scale8 同值）。
         static let sm: CGFloat = 8
-        static let liveToTitle: CGFloat = 16
         static let titleToArea: CGFloat = 8
-        static let pickerTop: CGFloat = 8
         static let toDivider: CGFloat = 16
         static let titleToSwatch: CGFloat = 10
         static let swatchToInput: CGFloat = 10
@@ -363,8 +360,6 @@ enum PanelToken {
         static let verdictPadTop: CGFloat = 10
         static let previewPadX: CGFloat = 16
         static let previewPadY: CGFloat = 12
-        static let pickerSVTop: CGFloat = 8
-        static let pickerHueTop: CGFloat = 10
         static let gradeGap: CGFloat = 10
         static let tipPadX: CGFloat = 8
         static let tipPadY: CGFloat = 3
@@ -377,7 +372,7 @@ enum PanelToken {
         static let paletteSectionGap: CGFloat = 12
         static let paletteTopToSource: CGFloat = 10
         static let panelPadding: CGFloat = 16
-        static let pickerToValues: CGFloat = 8
+        static let pickerToValues: CGFloat = 16
         static let presetGap: CGFloat = 6
         static let roleCellGap: CGFloat = 8
         static let tintRowGap: CGFloat = 2
@@ -428,8 +423,8 @@ enum PanelToken {
         static let segPadX: CGFloat = 10
         /// 来源分段内边距（原型 `.cz-srcrow .ct-seg button { padding: 0 9px }`，GUARD 强制生效）。
         static let segSourcePadX: CGFloat = 9
-        /// 一级页签与明 / 暗分段内边距（两者均为 `.cz-lg`，GUARD 强制 12px）。
-        static let segTabPadX: CGFloat = 12
+        /// 紧凑页签为 Role Colors、Harmony 和明暗切换预留同一行。
+        static let segTabPadX: CGFloat = 6
         /// 和谐页分组：组名行高 + 组名到色块间距（4 组纵向排布）。
         static let harmonyTitle: CGFloat = 18
         static let harmonyTitleGap: CGFloat = 4
@@ -537,10 +532,10 @@ enum PanelToken {
             static let width: CGFloat = 176
         }
         enum contrastPanel {
-            /// 前景色 / 背景色设置项（真机改版）：24×24 色块、圆角 5。
+            /// 前景色 / 背景色设置项与输入框等高。
             enum colorSetting {
-                static let swatch: CGFloat = 24
-                static let swatchRadius: CGFloat = 5
+                static let swatch: CGFloat = 30
+                static let swatchRadius = PanelToken.Radius.field
             }
             static let defaultHeight: CGFloat = 525
             static let fail = PanelToken.danger
@@ -549,7 +544,7 @@ enum PanelToken {
             static let pass = PanelToken.success
             /// 新值（包内未列）：顶行 ⓘ / × 图标字号。
             static let iconSize: CGFloat = 14
-            static let titleStyle = Font.system(size: 13, weight: .semibold)
+            static let titleStyle = Font.system(size: 14)
             static let topRow: CGFloat = 28
             enum currentBar {
                 static let background = PanelToken.fieldBackground
@@ -558,7 +553,8 @@ enum PanelToken {
             enum row {
                 static let background = PanelToken.fieldBackground
                 static let radius: CGFloat = 10
-                static let sampleSize: CGFloat = 34
+                static let sampleSize: CGFloat = 40
+                static let sampleHeight: CGFloat = 62
             }
             enum sample {
                 static let minHeight: CGFloat = 68
@@ -638,39 +634,30 @@ enum PanelToken {
             }
             enum livePreview {
                 static let hairline = PanelToken.swatchHairline
-                static let height: CGFloat = 120
-                static let hexStyleKern: CGFloat = -0.32
-                static let labelStyle = Font.system(size: 11, weight: .semibold)
-                static let labelStyleKern: CGFloat = 0.22
-                /// 「实时取色」标签墨色不透明度（原型 color-mix 后的降级）。
-                static let labelOpacity: CGFloat = 0.72
+                static let height = Size.previewHeight
+                static let hexStyleKern = Kern.liveHex
+                static let labelStyle = Typography.liveLabel
+                static let labelStyleKern = Kern.liveLabel
                 static let paddingX: CGFloat = 16
                 static let paddingY: CGFloat = 12
-                static let radius: CGFloat = 12
+                static let radius = Radius.preview
                 /// 新包：实时色卡内不再显示 RGB / HSL 角标，只保留左上「实时取色」标签。
                 static let tags = "无。实时色卡内不再显示 RGB / HSL 角标，只保留左上「实时取色」标签。"
                 enum HexCopy {
                     static let background = Color.clear
                     static let copies = "当前色卡显示的 HEX（悬停预览时为预览色，否则为当前取色）。"
                     static let element = "button"
-                    static let focusRing = "键盘聚焦（:focus-visible）时 2px 强调色描边，外偏 2px，与其他按钮一致。"
-                    static let focusRingColor = PanelToken.accent
+                    static let focusRing = "键盘聚焦时用色卡文字色描边 2pt，外偏 2pt。"
                     /// 焦点环 2px 外偏 2pt（外扩 padding 用）。
                     static let focusRingOutset: CGFloat = 2
                     static let editBorderWidth: CGFloat = 1.5
                     static let radius: CGFloat = 6
                     /// tooltip「修改色值」/ 无障碍名「修改色值 %@」为可翻译文案，按惯例接 L10n；
-                    /// 编辑态描边宽 1.5pt（非法红边 / 正常强调色同宽）。
+                    /// 编辑态描边宽 1.5pt（非法红边 / 正常墨色同宽）。
                     static let tooltipPlacement = "tooltip 位于 HEX 上方 7px，左边缘与 HEX 左边缘对齐，保证不超出实时色卡；样式沿用 .ct-tip。"
                 }
             }
             enum picker {
-                static let background = PanelToken.fieldBackground
-                static let border = PanelToken.hairline
-                static let gapAbove: CGFloat = 8
-                static let height: CGFloat = 205
-                static let padding: CGFloat = 12
-                static let radius: CGFloat = 12
                 /// SV / 色相滑块外环：黑白描边线宽（外扩同黑环宽）。
                 static let thumbRingWidth: CGFloat = 1
                 static let thumbWhiteRingWidth: CGFloat = 2
@@ -709,16 +696,16 @@ enum PanelToken {
             static let background = PanelToken.fieldBackground
             static let foreground = PanelToken.textSecondary
             static let itemHeightLarge: CGFloat = 28
-            static let itemRadius: CGFloat = 5
-            static let radius: CGFloat = 7
-            static let selectedBackground = PanelToken.segmentSelected
-            static let selectedForeground = PanelToken.textPrimary
+            static let itemRadius = Radius.segmentItem
+            static let radius = Radius.segment
+            static let selectedBackground = PanelToken.accent
+            static let selectedForeground = PanelToken.onAccent
         }
         enum settingsWindow {
             static let background = PanelToken.panelBackground
             static let checkbox: CGFloat = 16
             static let checkboxOn = PanelToken.accent
-            static let checkboxMark = plain("FFFFFF")
+            static let checkboxMark = PanelToken.onAccent
             /// 锁定项（达到上下限）整行降不透明度。
             static let disabledOpacity: CGFloat = 0.55
             static let hintStyle = Font.system(size: 11.5)
@@ -730,25 +717,22 @@ enum PanelToken {
             static let minEnabled: CGFloat = 1
             static let radius: CGFloat = 12
             static let reorderButton: CGFloat = 22
-            /// 真机反馈（间距规范）：标题→设置项 6；设置项组之间 ≥ 2×（现用 28）。
-            static let sectionGap: CGFloat = 28
+            static let sectionGap: CGFloat = titleGap * 2
             static let titleGap: CGFloat = 6
             static let rowHeight: CGFloat = 32
             static let rowHover = PanelToken.buttonHover
-            static let rowStyle = Font.system(size: 12.5, weight: .medium)
+            static let rowStyle = Font.system(size: 13)
             static let titleBar: CGFloat = 36
-            static let titleStyle = Font.system(size: 13, weight: .semibold)
+            static let titleStyle = Font.system(size: 14)
             static let width: CGFloat = 360
         }
         enum swatch {
             static let hairline = PanelToken.swatchHairline
             static let harmonyHeight: CGFloat = 72
             static let hexStyleKern: CGFloat = 0.105
-            static let inkRule = "色块上文字取 #FFFFFF 与 #111113 中对比度更高者（平局取白）。"
+            static let inkRule = "色块上文字取 #FFFFFF 与 #000000 中对比度更高者（平局取白）。"
             static let nameColor = PanelToken.textSecondary
             static let nameHeight: CGFloat = 16
-            /// 色阶块内联角色名（在白/深墨色上再降一档）。
-            static let ladderLabelOpacity: CGFloat = 0.78
             static let pressedScale: CGFloat = 0.98
             static let radius: CGFloat = 6
             static let roleHeight: CGFloat = 24
@@ -768,28 +752,8 @@ enum PanelToken {
             }
         }
         enum titleRowButton {
-            static let a11y = "每个按钮保留 aria-label = 名称；对比度 / 配色参考 / 设置带 aria-pressed（打开为 true）；tooltip 文字与 aria-label 相同。"
-            static let activeBackground = PanelToken.segmentSelected
-            static let activeForeground = PanelToken.textPrimary
-            static let background = PanelToken.fieldBackground
-            static let border = PanelToken.hairline
-            static let focusRing = PanelToken.accent
-            static let foreground = PanelToken.textSecondary
             static let gap: CGFloat = 6
-            static let height: CGFloat = 24
-            static let hoverBackground = PanelToken.buttonHover
-            static let hoverForeground = PanelToken.textPrimary
-            static let icon: CGFloat = 14
-            static let icons = "{'contrast': '半填充圆（对比度）', 'palette': '调色板', 'pick': '吸管', 'settings': '齿轮'}"
-            static let label = "无。标题行按钮只显示图标，任何语言下都不在按钮内渲染文字标签；名称只通过 aria-label 与 tooltip 提供。"
-            static let pickForeground = PanelToken.accent
-            static let pressedBackground = PanelToken.buttonPressed
-            static let pressedScale: CGFloat = 0.95
-            static let radius: CGFloat = 6
-            static let settingsSize: CGFloat = 24
-            static let tooltip = "悬停与键盘聚焦（:focus-visible）时在按钮上方显示名称：对比度 / 配色参考 / 取色 / 设置（英文 Contrast / Color palette / Pick color / Settings）；样式沿用 .ct-tip，位于按钮上方 7px。"
-            static let tooltipEndPlacement = "最右侧「设置」按钮的 tooltip 右对齐：右边缘在按钮右边缘外 4px，避免被主面板 overflow: hidden 裁切。"
-            static let width: CGFloat = 24
+            static let icon: CGFloat = 16
         }
         /// 色值行尾复制按钮（32×32，图标 16）。
         enum copyButton {
@@ -809,10 +773,8 @@ enum PanelToken {
             static let undoHoverBackground = plain("FFFFFF1F")
             static let undoForeground = PanelToken.undoText
         }
-        /// 配色参考·可读性自检（AA/AAA 圆徽章底不透明度）。
+        /// 配色参考·可读性自检。
         enum readabilityCheck {
-            static let passBadgeOpacity: CGFloat = 0.12
-            static let failBadgeOpacity: CGFloat = 0.10
             /// 前景色圆外环线宽（外扩同值）。
             static let foregroundRing: CGFloat = 1.5
         }
@@ -840,6 +802,19 @@ extension Color {
 }
 
 extension View {
+    /// 仅为不达目标对比度的文字提供衬底，保留实际色块及其布局。
+    func swatchReadout(_ color: ColorFormat.RGB, minimum: Double = Contrast.normalAAA) -> some View {
+        let style = PanelToken.swatchReadout(color, minimum: minimum)
+        return foregroundStyle(Color(style.foreground))
+            .background {
+                if let backing = style.backing {
+                    RoundedRectangle(cornerRadius: PanelToken.Radius.tag)
+                        .fill(Color(backing))
+                        .padding(.horizontal, -PanelToken.Space.scale2)
+                }
+            }
+    }
+
     /// 套用 `PanelToken.Shadow` 具名阴影。
     func tokenShadow(_ spec: PanelToken.ShadowSpec) -> some View {
         shadow(color: spec.color, radius: spec.radius, y: spec.y)

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="636" viewBox="0 0 820 636" font-family="-apple-system,PingFang SC,sans-serif">
+  <rect width="820" height="636" fill="#FFFFFF" data-name="窗口底色" data-key="page"/>
+  <rect width="820" height="74" fill="#F2F5FC" data-name="顶栏"/>
+  <path d="M40 51Q26 51 26 39Q26 29 36 28A16 16 0 0 1 67 31Q79 32 79 41Q79 51 68 51Z" fill="#335DD4" data-name="云盘图标"/>
+  <path d="M42 40l7-7 7 7m-7-7v13m7-5 4 4 5-5" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" data-line="云盘箭头"/>
+  <text x="94" y="46" font-size="23" font-weight="650" fill="#18294B" data-name="工作区">影像工作室</text>
+  <path d="M222 35l6 6 6-6" fill="none" stroke="#53627D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" data-line="切换工作区"/>
+  <text x="433" y="44" font-size="17" fill="#404D64" data-name="文件导航">全部文件</text>
+  <text x="554" y="44" font-size="17" font-weight="650" fill="#1F429B" data-name="传输导航">传输列表</text>
+  <text x="674" y="44" font-size="17" fill="#404D64" data-name="共享导航">共享</text>
+  <rect x="552" y="70" width="72" height="4" rx="2" fill="#335DD4" data-name="当前栏目"/>
+  <circle cx="773" cy="37" r="20" fill="#D4DEF7" data-name="账户头像"/>
+  <path d="M763 48q1-9 10-9t10 9M773 26a5 5 0 1 0 .1 0" fill="#405889" data-name="用户图标"/>
+  <text x="32" y="127" font-size="29" font-weight="660" fill="#17223B" data-name="传输标题">上传记录</text>
+  <text x="34" y="162" font-size="17" fill="#42506B" data-name="传输概要">共 4 项，2 项已完成，1 项上传中，1 项失败</text>
+  <rect x="630" y="105" width="155" height="42" rx="9" fill="#F1F4FA" stroke="#D8DFEB" data-name="暂停按钮"/>
+  <path d="M657 119v14m7-14v14" fill="none" stroke="#2F4367" stroke-width="3" stroke-linecap="round" data-line="暂停标记"/>
+  <text x="682" y="132" font-size="17" font-weight="540" fill="#283B58" data-name="暂停文字">暂停上传</text>
+  <rect x="0" y="188" width="820" height="43" fill="#F6F8FB" data-name="表头背景"/>
+  <g font-size="16" fill="#414D65" font-weight="540">
+    <text x="34" y="216" fill="#414D65" data-name="表头">文件名称</text>
+    <text x="388" y="216" text-anchor="end" fill="#414D65" data-name="表头">大小</text>
+    <text x="432" y="216" fill="#414D65" data-name="表头">传输状态</text>
+    <text x="738" y="216" text-anchor="middle" fill="#414D65" data-name="表头">操作</text>
+  </g>
+  <path d="M0 188H820M0 231H820M34 318H786M34 407H786M34 493H786M0 578H820" fill="none" stroke="#DAE0EB" data-line="行分隔线"/>
+  <rect x="34" y="252" width="44" height="44" rx="10" fill="#E5E7FF" data-name="视频图标底"/>
+  <path d="M44 266h15q4 0 4 4v8q0 4-4 4H44Zm21 5 6-4v14l-6-4Z" fill="#6554C2" data-name="视频图标"/>
+  <text x="94" y="269" font-size="19" font-weight="565" fill="#1E2B42" data-name="文件名称">沿海公路_剪辑版.mov</text>
+  <text x="94" y="294" font-size="15" fill="#4A556A" data-name="文件路径">一号公路 / 视频</text>
+  <text x="388" y="282" text-anchor="end" font-size="17" fill="#394762" data-name="文件大小">1 GB</text>
+  <text x="432" y="267" font-size="17" font-weight="600" fill="#25469E" data-name="上传进度">62%</text>
+  <text x="645" y="267" text-anchor="end" font-size="15" fill="#414D65" data-name="剩余时间">20 MB/s　剩余 19 秒</text>
+  <rect x="432" y="284" width="213" height="7" rx="3.5" fill="#DFE6F9" data-name="进度底轨"/>
+  <rect x="432" y="284" width="132.06" height="7" rx="3.5" fill="#355ED5" data-name="进度条" data-key="progress"/>
+  <path d="M711 268v15m8-15v15M755 269l13 13m0-13-13 13" stroke="#566076" stroke-width="2.5" stroke-linecap="round" fill="none" data-line="暂停或取消"/>
+  <rect x="16" y="320" width="788" height="85" rx="9" fill="#FFF4EE" data-name="异常行"/>
+  <rect x="34" y="340" width="44" height="44" rx="10" fill="#FFDFCE" data-name="文档图标底"/>
+  <path d="M47 348h13l7 7v21H47Z" fill="#B64622" data-name="文档图标"/>
+  <path d="M59 348v8h8m-15 7h10m-10 6h8" stroke="#FFF7EF" stroke-width="1.7" stroke-linecap="round" fill="none" data-line="文档内容"/>
+  <text x="94" y="356" font-size="19" font-weight="565" fill="#352623" data-name="文件名称">取景授权书.pdf</text>
+  <text x="94" y="382" font-size="15" fill="#543F36" data-name="文件路径">一号公路 / 项目资料</text>
+  <text x="388" y="370" text-anchor="end" font-size="17" fill="#443633" data-name="文件大小">2.4 MB</text>
+  <circle cx="441" cy="351" r="9" fill="#BB4221" data-name="警告标记"/>
+  <path d="M441 346v5m0 4v.2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" data-line="感叹号"/>
+  <text x="458" y="357" font-size="17" font-weight="620" fill="#842B15" data-name="异常状态" data-key="warning">上传失败</text>
+  <text x="432" y="382" font-size="15" fill="#5E382D" data-name="失败原因">网络连接中断，请重试</text>
+  <rect x="692" y="344" width="92" height="38" rx="8" fill="#2446A8" data-name="重试按钮" data-key="retry"/>
+  <path d="M721 360a7 7 0 1 0 0 6m0-12v6h-6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" fill="none" data-line="重试图标"/>
+  <text x="733" y="369" font-size="17" font-weight="600" fill="#FAFBFF" data-name="重试文字" data-key="retry-label">重试</text>
+  <rect x="34" y="429" width="44" height="44" rx="10" fill="#D7F0EA" data-name="图片图标底"/>
+  <path d="M42 462l10-18 7 10 4-6 8 14Z" fill="#147968" data-name="图片图标"/>
+  <circle cx="64" cy="442" r="4" fill="#147968" data-name="图片太阳"/>
+  <rect x="34" y="515" width="44" height="44" rx="10" fill="#DBE9FB" data-name="音频图标底"/>
+  <path d="M45 533v8m6-14v20m6-24v28m6-21v14m6-9v4" stroke="#326299" stroke-width="3" stroke-linecap="round" fill="none" data-line="音频图标"/>
+  <g font-size="19" font-weight="565">
+    <text x="94" y="445" fill="#1E2B42" data-name="文件名称">大苏尔_全景.tif</text>
+    <text x="94" y="531" fill="#1E2B42" data-name="文件名称">桥下海浪.wav</text>
+  </g>
+  <g font-size="15">
+    <text x="94" y="471" fill="#4A556A" data-name="文件路径">一号公路 / 照片</text>
+    <text x="94" y="557" fill="#4A556A" data-name="文件路径">一号公路 / 现场录音</text>
+  </g>
+  <g font-size="17" text-anchor="end">
+    <text x="388" y="457" fill="#394762" data-name="文件大小">86.4 MB</text>
+    <text x="388" y="543" fill="#394762" data-name="文件大小">32.1 MB</text>
+  </g>
+  <path d="M433 449l6 6 12-13m-18 93 6 6 12-13" fill="none" stroke="#227362" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" data-line="已完成标记"/>
+  <g font-size="17">
+    <text x="462" y="456" fill="#155C4C" data-name="完成状态">已完成</text>
+    <text x="462" y="542" fill="#155C4C" data-name="完成状态">已完成</text>
+    <text x="646" y="456" text-anchor="end" fill="#43516A" data-name="完成时间">14:32</text>
+    <text x="646" y="542" text-anchor="end" fill="#43516A" data-name="完成时间">14:28</text>
+  </g>
+  <path d="M726 441h9l3 4h12v15h-24Zm0 7h24M726 527h9l3 4h12v15h-24Zm0 7h24" stroke="#43516A" stroke-width="2" fill="none" stroke-linejoin="round" data-line="打开文件夹"/>
+  <text x="34" y="614" font-size="16" fill="#44516A" data-name="上传统计">已完成文件共 118.5 MB</text>
+  <text x="786" y="614" text-anchor="end" font-size="16" font-weight="550" fill="#264799" data-name="清除记录">清除已完成</text>
+</svg>

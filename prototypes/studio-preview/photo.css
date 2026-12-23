@@ -1,0 +1,33 @@
+/* Keep the workbench typography, controls, spacing and warm gallery mat. */
+#stage img{cursor:crosshair;touch-action:none}
+#ring i{position:absolute;transform:translate(-50%,-50%);width:17px;height:17px;border:2px solid white;
+ border-radius:50%;box-shadow:0 0 0 1px #25231f55,0 2px 6px #0003;background:var(--paint)}
+#ring .omit{background:#833522;color:white;display:grid;place-content:center;font:15px/1 var(--ui)}
+#ring .waiting{background:#ffffff66;outline:5px solid #ffffff50}
+#photoPanel{display:grid;gap:var(--row-gap)}
+#photoPanel .btn{font-size:12px;padding-inline:5px}
+#photoPanel .link,#photoPanel .dim,#photoNote,#size,#before{font-size:12px;color:var(--dim)}
+#photoPanel .link{padding:0;height:22px}
+#photoPanel .link[aria-pressed=true]{color:var(--active);text-decoration:underline;text-underline-offset:4px}
+#photoNote{line-height:1.65;text-wrap:pretty}
+#before,#size{font-variant-numeric:tabular-nums}
+#before{display:flex;align-items:center;gap:7px;min-height:22px}
+#before .dot{height:15px;width:15px}
+#photoActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#spread{--rail:linear-gradient(90deg,#e5e4df,#565550);--thumb:#63625e}
+#exclude[aria-pressed=true]{background:var(--bg-tint-active);box-shadow:inset 0 0 0 1px var(--active)}
+#bar .switch{min-width:0;max-width:46%;flex-shrink:1}
+#bar .tools{flex-shrink:0}
+#png:disabled,#applyColor:disabled{color:var(--ink);background:var(--bg-tint)}
+#toast{bottom:calc(125px + 2vh)}
+#photoPanel #applyColor{width:100%}
+#photoPanel .axis{gap:3px}
+#guide{display:block}
+#size{color:var(--dim-soft)}
+#loadModel{max-width:360px}
+#loadModel p{margin:14px 0 20px}
+#loadModel .tools{justify-content:flex-end}
+@media(max-height:780px){#photoPanel{gap:8px}#photoNote{line-height:1.45}}
+@media(max-height:660px){#photoPanel{gap:6px}#photoPanel .btn{height:28px}#photoNote{font-size:11.5px}}
+@media(max-width:1000px){#bar .tools .btn{padding-inline:8px}#bar .tools{gap:2px}#guide{max-width:34vw;font-size:12px}}
+@media(max-width:920px){#compare .glyph{display:none}#bar .tools .soft{padding-inline:3px}#bar .switch{padding-inline:7px}.work{padding-inline:18px}}

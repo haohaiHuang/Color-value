@@ -4,7 +4,7 @@ import SwiftUI
 /// 顶行「对比度检查 ⓘ … ×」→ 前景色 / 背景色两个颜色设置项（各带〔用当前取色〕，无吸管）
 /// → 对白 / 对黑 / 对背景色三行（单色块样张、比值、正文 AA/AAA、大字 AA/AAA、图形 3:1）
 /// → 结论行 → 样张区。
-/// 前景色 / 背景色 = `model.front` / `model.back`（默认纯黑 / 纯白）。
+/// 前景色 / 背景色 = `model.front` / `model.back`（初始值为主面板默认取色 / 纯白）。
 struct ContrastPanelView: View {
     @ObservedObject var model: PanelModel
 
@@ -98,7 +98,7 @@ struct ContrastPanelView: View {
         Button {
             model.infoOpen.toggle()
         } label: {
-            Image(systemName: "info")
+            Image(systemName: "info.circle")
                 .font(.system(size: PanelToken.Component.contrastPanel.iconSize))
                 .foregroundStyle(
                     model.infoOpen ? PanelToken.textPrimary : PanelToken.textSecondary
@@ -169,7 +169,7 @@ struct ContrastPanelView: View {
                 .font(PanelToken.Typography.refNote)
                 .foregroundStyle(PanelToken.textSecondary)
                 .fixedSize()
-            HStack(spacing: PanelToken.Space.scale2) {
+            HStack(spacing: PanelToken.Space.scale4) {
                 Text("#")
                     .font(PanelToken.Typography.rowBgHex)
                     .foregroundStyle(PanelToken.textTertiary)
@@ -187,21 +187,18 @@ struct ContrastPanelView: View {
                 .foregroundStyle(PanelToken.textPrimary)
                 .textFieldStyle(.plain)
                 .multilineTextAlignment(.leading)
-                .padding(.horizontal, PanelToken.Space.scale8)
-                .frame(maxWidth: .infinity)
-                .frame(height: 24)
-                .background(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(PanelToken.fieldBackground)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(bad ? PanelToken.invalidBorder : PanelToken.hairline, lineWidth: 1)
-                )
                 .onSubmit { draft.wrappedValue = nil }
                 .focused($focusedField, equals: slot)
             }
+            .padding(.horizontal, PanelToken.Space.scale8)
             .frame(maxWidth: .infinity)
+            .frame(height: PanelToken.Component.contrastPanel.colorSetting.swatch)
+            .background(PanelToken.fieldBackground, in: RoundedRectangle(cornerRadius: PanelToken.Radius.field))
+            .overlay {
+                RoundedRectangle(cornerRadius: PanelToken.Radius.field)
+                    .strokeBorder(bad ? PanelToken.invalidBorder : PanelToken.controlEdge, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
             Button {
                 draft.wrappedValue = nil
                 model.commitSlot(slot, model.pick)
@@ -211,7 +208,7 @@ struct ContrastPanelView: View {
                     .foregroundStyle(PanelToken.textPrimary)
                     .fixedSize()
                     .padding(.horizontal, PanelToken.Space.scale8)
-                    .frame(height: 24)
+                    .frame(height: PanelToken.Component.contrastPanel.colorSetting.swatch)
                     .background(
                         RoundedRectangle(cornerRadius: PanelToken.Radius.titleRowButton)
                             .fill(PanelToken.fieldBackground)
@@ -222,7 +219,7 @@ struct ContrastPanelView: View {
                     )
                     .contentShape(RoundedRectangle(cornerRadius: PanelToken.Radius.titleRowButton))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PanelButtonStyle())
             .help(L10n.tr("用当前取色"))
         }
     }
@@ -250,17 +247,18 @@ struct ContrastPanelView: View {
                         .font(PanelToken.Typography.sectionTitle)
                         .foregroundStyle(PanelToken.textPrimary)
                         .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
+                        .minimumScaleFactor(0.85)
                     Spacer(minLength: PanelToken.Space.scale4)
                     Text(Contrast.ratioText(result))
                         .font(PanelToken.Typography.contrastNum)
+                        .fixedSize()
                         .foregroundStyle(PanelToken.textPrimary)
                 }
                 ContrastRowBits.grades(result.ratio)
             }
         }
         .padding(.horizontal, PanelToken.Space.scale12)
-        .padding(.vertical, PanelToken.Space.scale10)
+        .padding(.vertical, PanelToken.Space.scale12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: PanelToken.Component.contrastPanel.row.radius)
@@ -292,7 +290,7 @@ struct ContrastPanelView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(minHeight: PanelToken.Component.contrastPanel.sample.minHeight)
         .padding(.horizontal, PanelToken.Space.scale12)
-        .padding(.vertical, PanelToken.Space.scale10)
+        .padding(.vertical, PanelToken.Space.scale12)
         .background(
             RoundedRectangle(cornerRadius: PanelToken.Component.contrastPanel.row.radius)
                 .fill(Color(back))

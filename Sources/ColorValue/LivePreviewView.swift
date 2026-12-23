@@ -1,10 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// §3 实时预览块（原型 §1，v1.1 S1）：整块铺当前颜色，12pt 圆角 + 发丝边。
+/// §3 实时预览块（原型 §1，v1.1 S1）：整块铺当前颜色，10pt 圆角 + 发丝边。
 /// 左上「实时取色」标签；左下大号 HEX = 点击进「修改色值」输入框（边打边生效，
 /// 回车 / 失焦退出，Esc 取消回编辑前色）。
-/// RGB / HSL 角标已删（新包 `livePreview.tags`），文字按纯白比色取白 / 深。
+/// RGB / HSL 角标已删（新包 `livePreview.tags`），文字取黑白中对比度更高者。
 struct LivePreviewView: View {
     let color: ColorFormat.RGB
     /// 非 nil 时标签显示「实时取色 · 前景」等后缀（仅前景 / 背景，取色不加）。
@@ -29,7 +29,7 @@ struct LivePreviewView: View {
             Text(label)
                 .font(PanelToken.Typography.liveLabel)
                 .kerning(PanelToken.Kern.liveLabel)
-                .foregroundStyle(ink.opacity(PanelToken.Component.mainPanel.livePreview.labelOpacity))
+                .foregroundStyle(ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: 20)
 
@@ -67,7 +67,7 @@ struct LivePreviewView: View {
     }
 
     /// 大号 HEX = 可点击进入「修改色值」（DESIGN-SPEC S1 / `hexCopy` 位）：无底色；
-    /// 悬停或键盘聚焦显 tooltip；聚焦画 2px 强调色焦点环外偏 2px；
+    /// 悬停或键盘聚焦显 tooltip；聚焦画 2px 自适应墨色焦点环外偏 2px；
     /// tooltip 左缘对齐 HEX 左缘、不超色卡。
     private var hexButton: some View {
         Button(action: beginEditing) {
@@ -93,12 +93,9 @@ struct LivePreviewView: View {
         }
         .overlay {
             if focused {
-                // 2px 强调色描边、外偏 2px（token: hexCopy.focusRing）。
+                // 2px 自适应墨色描边、外偏 2px（token: hexCopy.focusRing）。
                 RoundedRectangle(cornerRadius: PanelToken.Component.mainPanel.livePreview.HexCopy.radius)
-                    .strokeBorder(
-                        PanelToken.Component.mainPanel.livePreview.HexCopy.focusRingColor,
-                        lineWidth: 2
-                    )
+                    .strokeBorder(ink, lineWidth: 2)
                     .padding(-PanelToken.Component.mainPanel.livePreview.HexCopy.focusRingOutset)
                     .allowsHitTesting(false)
             }
@@ -130,7 +127,7 @@ struct LivePreviewView: View {
                 RoundedRectangle(cornerRadius: PanelToken.Component.mainPanel.livePreview.HexCopy.radius)
                     .strokeBorder(
                         bad ? PanelToken.invalidBorder
-                            : PanelToken.Component.mainPanel.livePreview.HexCopy.focusRingColor,
+                            : ink,
                         lineWidth: PanelToken.Component.mainPanel.livePreview.HexCopy.editBorderWidth
                     )
             )

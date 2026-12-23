@@ -2,15 +2,16 @@
 
 [English](README.md) | [简体中文](README_zh.md)
 
-A small macOS color tool that sits next to your design work: sample any color with the system picker, read HEX / RGB / HSL / OKLCH instantly, check WCAG contrast, and turn one color into a ready-to-use theme with the palette reference panel.
+ColorValue combines screen sampling, WCAG contrast checks, template editing, and photo recoloring in one macOS app.
 
 ![ColorValue main panel: live card (click HEX to edit color), color editor, and value rows](docs/hero.png)
 
 ## Features
 
+- **[Studio](docs/Studio.md)** — Click *Studio* beside the panel title to edit templates or recolor photos. Click *Picker* beside the Studio title to return. Switching preserves your edits during the session. Choose *Settings → Open at launch* to change the starting window. The picker opens by default. Choose *Settings → Language → English* to switch both interfaces without losing your edits.
 - **Sample any color on screen** — click the eyedropper in the title row (or *Pick color* from the menu bar icon's right-click menu) to open the macOS system sampler; one click locks it as the current color. No screen-recording permission needed.
 - **Read values instantly** — click the large HEX on the live card to edit the color (applies as you type; Enter or clicking elsewhere confirms, Esc cancels); value rows default to RGB / HSL / OKLCH with copy buttons; an always-open editor (SV area, hue slider, 12 presets) edits the current color.
-- **WCAG contrast check** — click *Contrast* in the title row to open the attached panel: Foreground (default pure black) and Background (default pure white), each with HEX input and *Use Current Color*. Three rows (On White / On Black / On Background) show ratio plus body / large AA·AAA and graphics 3:1 grades; four sample lines (18pt/14pt × 400/600); ⓘ opens the WCAG reference table.
+- **WCAG contrast check** — click *Contrast* in the title row to open the attached panel: Foreground (initially the main panel’s default color) and Background (default pure white), each with HEX input and *Use Current Color*. Three rows (On White / On Black / On Background) show ratio plus body / large AA·AAA and graphics 3:1 grades; four sample lines (18pt/14pt × 400/600); ⓘ opens the WCAG reference table.
 - **Color palette** — click *Color palette* to open the right-hand panel: Roles / Tints / Harmony tabs, light & dark. Source is *Current* (derive from the current color) or *Presets* (5 styles). Hover a role swatch for "⋯" → *Fill with Current Color* (in derive mode the pick becomes that role's anchor and the rest re-derive) or *Restore Default*; undo within 6 s and restore all; copy CSS variables and a Markdown role list.
 - **Settings** — gear button or ⌘, : Appearance (System / Light / Dark), Language (中文 / English), Value formats (pick 1–5 of 8, fixed order). The settings window docks next to the main panel at the same height.
 - **Menu bar** — left-click the palette icon to hide / recall the panel (works over fullscreen apps); right-click to *Pick color* without opening a window, open the Settings submenu (Appearance / Language / Color formats), or quit.
@@ -20,8 +21,8 @@ A small macOS color tool that sits next to your design work: sample any color wi
 
 ## Requirements
 
-- macOS 15.2 (Sequoia) or later
-- Full Xcode to build from source (the packaging script uses `/Applications/Xcode.app/Contents/Developer`; Command Line Tools alone are not enough); Swift 6
+- Apple silicon Mac with macOS 15.2 (Sequoia) or later.
+- Source builds require full Xcode at /Applications/Xcode.app, uv, and the ColorValue Dev signing identity. The first build downloads and caches Python dependencies, ONNX Runtime, and the offline segmentation model.
 
 ## Install
 
@@ -43,8 +44,7 @@ Grab the latest build from the [Releases](https://github.com/haohaiHuang/Color-v
 ### Build from source
 
 ```bash
-git clone https://github.com/haohaiHuang/Color-value.git
-cd Color-value
+# Run from the source root with the prototypes/ directory present
 
 # one-time: create a local signing identity (avoids re-granting permissions on every rebuild)
 bash scripts/setup-signing.sh
@@ -71,3 +71,5 @@ Tip: attached panels and the settings window dock to the right of the main panel
 ## License
 
 MIT — see [LICENSE](LICENSE) for details.
+
+See [third-party credits](docs/ThirdParty.md) for bundled artwork, fonts, models and libraries.

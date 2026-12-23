@@ -22,7 +22,7 @@ enum EditorMode: String, CaseIterable, Identifiable {
 /// 取样期间置 sampling，展开翼的 Esc / 收起监听让路（§4.2）。
 enum SystemSample {
     @MainActor
-    static func start(_ model: PanelModel, mode: EditorMode) {
+    static func start(_ model: PanelModel, mode: EditorMode, onPick: (@MainActor (ColorFormat.RGB) -> Void)? = nil) {
         guard !model.sampling else { return }
         model.sampling = true
         NSColorSampler().show { sampled in
@@ -30,6 +30,7 @@ enum SystemSample {
                 model.sampling = false
                 guard let sampled, let rgb = rgb255(sampled) else { return }
                 model.setSlot(mode, rgb)
+                onPick?(rgb)
             }
         }
     }
@@ -44,17 +45,13 @@ enum SystemSample {
     }
 }
 
-/// §2–§5 编辑区（v1.1 S1）：实时色卡 → 标题行四入口（纯图标：
-/// 对比度 / 配色参考 / 取色 / 设置）→ 常驻调色器（只编辑当前取色）
-/// → 三行色值。前景 / 背景双列、主面板内对比度结果、底部色块（与实时
-/// 色卡重复，task-27④）均已移除。
+/// 顶栏、实时色卡、常驻调色器和可选格式行。
 struct ColorEditorView: View {
     @ObservedObject var model: PanelModel
     var onToggleWing: () -> Void = {}
     /// task-32 S8：「设置」入口打开设置窗口（SettingsLink / 手动）。
     var onOpenSettings: () -> Void = {}
 
-    @State private var entryHovering = false
     @FocusState private var entryFocused: Bool
     @FocusState private var contrastFocused: Bool
 
@@ -62,6 +59,7 @@ struct ColorEditorView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            titleRow
             // 调色器常驻，实时取色恒随当前取色（悬停色优先，含展开翼色块）。
             LivePreviewView(
                 // 编辑 HEX 期间不吃悬停预览色：预览/取消基准都是当前取色。
@@ -71,7 +69,6 @@ struct ColorEditorView: View {
                 editing: $model.hexEditing
             )
 
-            titleRow
             pickerArea
             pickGrid
         }
@@ -88,72 +85,50 @@ struct ColorEditorView: View {
         }
     }
 
-    // MARK: - S1 标题行：四入口纯图标（用户拍板去文字，tooltip / 无障碍名保留）
+    // MARK: - 品牌与四个图标入口
 
     private var titleRow: some View {
-        // 入口组间距 6（原型 §3.1）；去文字后无 EN 文案宽度冲突（图标无语言）。
         HStack(spacing: PanelToken.Component.titleRowButton.gap) {
-            Spacer(minLength: PanelToken.Space.sm)
-
+            BrandTitle(language: model.language)
+            Button(action: ColorValueApp.showStudio) {
+                Text("Studio")
+                    .font(PanelToken.Typography.pickButton)
+                    .foregroundStyle(PanelToken.textSecondary)
+                    .lineLimit(1)
+                    .padding(.horizontal, PanelToken.Space.scale8)
+                    .frame(height: PanelToken.Size.titleRow - PanelToken.Space.scale4)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: PanelToken.Radius.button)
+                            .strokeBorder(PanelToken.controlEdge)
+                    }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PanelButtonStyle())
+            .help(L10n.tr("打开 Studio"))
+            Spacer(minLength: PanelToken.Space.scale4)
             TitleBarButton(
-                icon: "circle.lefthalf.filled",
-                help: L10n.tr("对比度"),
-                focus: $contrastFocused
+                icon: "circle.lefthalf.filled", selected: model.aux == .contrast,
+                help: L10n.tr("对比度"), focus: $contrastFocused
             ) {
                 model.toggleAux(.contrast)
             }
-            paletteEntry
             TitleBarButton(
-                icon: "eyedropper",
-                accent: true,
-                // §12：标题行 EN 固定用「Pick color」（表 main.pick；en_overflow MAP），
-                // 与取色槽 / 对比度面板的「Pick」区分上下文。
-                help: L10n.tr("取色")
-            ) {
+                icon: "paintpalette", selected: model.aux == .palette,
+                help: L10n.tr(model.aux == .palette ? "收起配色参考" : "配色参考"),
+                focus: $entryFocused, action: onToggleWing
+            )
+            TitleBarButton(icon: "eyedropper", help: L10n.tr("取色")) {
                 startSample()
             }
-            TitleBarButton(icon: "gearshape", help: L10n.tr("设置")) {
-                onOpenSettings()
-            }
+            TitleBarButton(icon: "gearshape", help: L10n.tr("设置"), action: onOpenSettings)
         }
-        .frame(height: PanelToken.Size.titleRow)
-        .padding(.top, PanelToken.Space.liveToTitle)
-    }
-
-    /// 「配色参考」入口（S1 辅助入口，24×24 纯图标）：开合展开翼；
-    /// 收起后由 refocusTick 回焦到这里——键盘焦点只给它，故单独成件。
-    private var paletteEntry: some View {
-        Button {
-            onToggleWing()
-        } label: {
-            Image(systemName: "paintpalette")
-                .font(.system(size: PanelToken.Component.titleRowButton.icon))
-                .foregroundStyle(
-                    entryHovering ? PanelToken.Component.titleRowButton.hoverForeground
-                        : PanelToken.Component.titleRowButton.foreground
-                )
-                .frame(
-                    width: PanelToken.Component.titleRowButton.settingsSize,
-                    height: PanelToken.Component.titleRowButton.height
-                )
-            .background(
-                entryHovering ? PanelToken.Component.titleRowButton.hoverBackground
-                    : PanelToken.Component.titleRowButton.background,
-                in: RoundedRectangle(cornerRadius: PanelToken.Component.titleRowButton.radius)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: PanelToken.Component.titleRowButton.radius)
-                    .strokeBorder(PanelToken.Component.titleRowButton.border, lineWidth: 1)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: PanelToken.Component.titleRowButton.radius))
+        .padding(.top, PanelToken.Space.scale2)
+        .padding(.bottom, PanelToken.Space.scale10)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(PanelToken.hairline).frame(height: 1)
+                .padding(.horizontal, -PanelToken.Size.panelPad)
         }
-        .buttonStyle(PanelButtonStyle(cornerRadius: PanelToken.Component.titleRowButton.radius))
-        .onHover { entryHovering = $0 }
-        .focusable()
-        .focused($entryFocused)
-        .focusEffectDisabled(true)
-        .help(L10n.tr(model.wingOpen ? "收起配色参考" : "配色参考"))
-        .accessibilityLabel(L10n.tr("配色参考"))
+        .padding(.bottom, PanelToken.Space.scale16)
     }
 
     // MARK: - S1 调色器（常驻，只编辑当前取色）
@@ -164,11 +139,7 @@ struct ColorEditorView: View {
             onSetColor: { model.setSlot(.pick, $0) },
             hoverPreset: $model.hoverColor
         )
-        .padding(.top, PanelToken.Space.pickerTop)
-        .frame(
-            height: PanelToken.Size.pickerHeight + PanelToken.Space.pickerTop,
-            alignment: .top
-        )
+        .padding(.top, PanelToken.Space.scale16)
     }
 
     // MARK: - 色值行（task-32 S8：顺序 / 勾选跟设置）
@@ -188,39 +159,37 @@ struct ColorEditorView: View {
             }
         }
         .padding(.top, PanelToken.Space.pickerToValues)
+        .overlay(alignment: .top) {
+            Rectangle().fill(PanelToken.hairline).frame(height: 1)
+        }
+        .padding(.top, PanelToken.Space.scale16)
     }
 
     private func valueRow(_ label: String, value: String, copy: String) -> some View {
-        HStack(spacing: PanelToken.Space.copyGap) {
-            HStack(spacing: PanelToken.Space.sm) {
-                Text(label)
-                    .font(PanelToken.Typography.valueLabel)
-                    .kerning(PanelToken.Kern.valueLabel)
-                    .foregroundStyle(PanelToken.textTertiary)
-                    .lineLimit(1)
-                    .frame(width: PanelToken.Size.valueLabelWidth, alignment: .leading)
-                Text(value)
-                    .font(PanelToken.Typography.valueText)
-                    .monospacedDigit()
-                    .foregroundStyle(PanelToken.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, PanelToken.Space.fieldPadX)
-            .frame(height: PanelToken.Size.valueRow)
-            .background(
-                PanelToken.fieldBackground,
-                in: RoundedRectangle(cornerRadius: PanelToken.Radius.field)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: PanelToken.Radius.field)
-                    .strokeBorder(PanelToken.hairline, lineWidth: 1)
-            )
-
+        HStack(spacing: PanelToken.Space.scale8) {
+            Text(label)
+                .font(PanelToken.Typography.valueLabel)
+                .kerning(PanelToken.Kern.valueLabel)
+                .foregroundStyle(PanelToken.textTertiary)
+                .frame(width: PanelToken.Size.valueLabelWidth, alignment: .leading)
+            Text(value)
+                .font(PanelToken.Typography.valueText)
+                .monospacedDigit()
+                .foregroundStyle(PanelToken.textPrimary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 0)
             CopyIconButton(text: copy, tip: L10n.trf("复制 %@", label))
+                .fixedSize()
         }
+        .padding(.leading, PanelToken.Space.fieldPadX)
         .frame(height: PanelToken.Size.valueRow)
+        .background(PanelToken.fieldBackground, in: RoundedRectangle(cornerRadius: PanelToken.Radius.field))
+        .overlay {
+            RoundedRectangle(cornerRadius: PanelToken.Radius.field)
+                .strokeBorder(PanelToken.hairline, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
     }
 
     // MARK: - 系统取色
@@ -229,18 +198,37 @@ struct ColorEditorView: View {
     private func startSample() {
         SystemSample.start(model, mode: .pick)
     }
-
-    // MARK: - 公共小件
 }
 
-// MARK: - S1 标题行按钮
+private struct BrandTitle: View {
+    let language: String
+    private static let mark = NSImage(named: "ColorMark.svg")
+    private static let title = NSImage(named: "ColorTitle.svg")
 
-/// S1 四入口：24×24 纯图标（用户拍板去文字，hover tooltip / 无障碍名保留）；
-/// hover 走 hoverBackground / hoverForeground；「取色」图标用强调色（pickForeground）。
+    var body: some View {
+        HStack(spacing: PanelToken.Space.scale8) {
+            if let mark = Self.mark {
+                Image(nsImage: mark).resizable().scaledToFit()
+                    .frame(width: PanelToken.Size.brandMark, height: PanelToken.Size.brandMark)
+            }
+            if language != "en", let title = Self.title {
+                Image(nsImage: title).renderingMode(.template).resizable().scaledToFit()
+                    .frame(height: PanelToken.Size.brandTitle)
+            } else {
+                Text(L10n.translateMenu("拾色")).font(PanelToken.Typography.brand)
+                    .lineLimit(1).minimumScaleFactor(0.75)
+            }
+        }
+        .foregroundStyle(PanelToken.textPrimary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.translateMenu("拾色"))
+    }
+}
+
 private struct TitleBarButton: View {
     let icon: String
-    var accent = false
-    var help: String = ""
+    var selected = false
+    let help: String
     /// 可选焦点绑定（收起面板后把键盘焦点还给入口，审计 09）。
     var focus: FocusState<Bool>.Binding? = nil
     let action: () -> Void
@@ -248,7 +236,7 @@ private struct TitleBarButton: View {
     @State private var hovering = false
 
     @ViewBuilder
-    private var focusableBody: some View {
+    var body: some View {
         if let focus {
             buttonBody.focusable().focused(focus).focusEffectDisabled(true)
         } else {
@@ -256,37 +244,22 @@ private struct TitleBarButton: View {
         }
     }
 
-    var body: some View {
-        focusableBody
-    }
-
     private var buttonBody: some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: PanelToken.Component.titleRowButton.icon))
-                .foregroundStyle(
-                    accent ? PanelToken.Component.titleRowButton.pickForeground
-                        : hovering ? PanelToken.Component.titleRowButton.hoverForeground
-                        : PanelToken.Component.titleRowButton.foreground
-                )
-                .frame(
-                    width: PanelToken.Component.titleRowButton.settingsSize,
-                    height: PanelToken.Component.titleRowButton.height
-                )
+                .foregroundStyle(PanelToken.textSecondary)
+                .frame(width: PanelToken.Size.titleRow, height: PanelToken.Size.titleRow)
                 .background(
-                    hovering ? PanelToken.Component.titleRowButton.hoverBackground
-                        : PanelToken.Component.titleRowButton.background,
-                    in: RoundedRectangle(cornerRadius: PanelToken.Component.titleRowButton.radius)
+                    selected ? PanelToken.buttonPressed : hovering ? PanelToken.buttonHover : .clear,
+                    in: RoundedRectangle(cornerRadius: PanelToken.Radius.button)
                 )
-                .overlay(
-                    RoundedRectangle(cornerRadius: PanelToken.Component.titleRowButton.radius)
-                        .strokeBorder(PanelToken.Component.titleRowButton.border, lineWidth: 1)
-                )
-                .contentShape(RoundedRectangle(cornerRadius: PanelToken.Component.titleRowButton.radius))
+                .contentShape(Rectangle())
         }
-        .buttonStyle(PanelButtonStyle(cornerRadius: PanelToken.Component.titleRowButton.radius))
+        .buttonStyle(PanelButtonStyle())
         .onHover { hovering = $0 }
         .help(help)
         .accessibilityLabel(help)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

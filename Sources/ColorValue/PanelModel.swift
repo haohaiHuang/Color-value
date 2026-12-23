@@ -90,9 +90,19 @@ final class PanelModel: ObservableObject {
     /// 撤销栈非空（fill/restore 的 toast 才显「撤销」）。
     var hasFillUndo: Bool { !fillUndo.isEmpty }
 
+    /// A locked role keeps its displayed RGB when the base changes. Each appearance
+    /// has its own override and uses the same undo stack as a manual fill.
+    func toggleLock(_ role: PaletteEngine.RoleKey) {
+        let key = Self.fillKey(mode, role)
+        pushFillUndo()
+        let locked = fills[key] != nil
+        let color = currentScheme[role]
+        fills[key] = locked ? nil : color
+    }
+
     /// 填入禁用：衍生来源里当前锚点已经等于取色（原型 fillDisabled 推广）。
     func fillDisabled(_ role: PaletteEngine.RoleKey) -> Bool {
-        source == .derive && role == deriveAnchor
+        source == .derive && role == deriveAnchor && fills[Self.fillKey(mode, role)] == nil
     }
 
     func isModified(_ mode: PaletteEngine.Mode, _ role: PaletteEngine.RoleKey) -> Bool {
@@ -106,6 +116,7 @@ final class PanelModel: ObservableObject {
         guard !fillDisabled(role) else { return }
         pushFillUndo()
         if source == .derive {
+            fills[Self.fillKey(mode, role)] = nil
             deriveAnchor = role
         } else {
             fills[Self.fillKey(mode, role)] = pick
@@ -117,10 +128,10 @@ final class PanelModel: ObservableObject {
     func restore(_ role: PaletteEngine.RoleKey) {
         guard isModified(mode, role) else { return }
         pushFillUndo()
-        if source == .derive {
-            deriveAnchor = .primary
-        } else {
+        if fills[Self.fillKey(mode, role)] != nil {
             fills[Self.fillKey(mode, role)] = nil
+        } else if source == .derive {
+            deriveAnchor = .primary
         }
         showToast(.restored(roleName(role)), milliseconds: UInt64(PanelToken.Motion.toastFilled))
     }

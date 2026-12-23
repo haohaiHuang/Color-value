@@ -1,0 +1,12 @@
+SAM 2.1 Hiera Tiny
+Copyright (c) Meta Platforms, Inc. and affiliates.
+Original model: https://huggingface.co/facebook/sam2.1-hiera-tiny
+Original project: https://github.com/facebookresearch/sam2
+ONNX conversion by onnx-community:
+https://huggingface.co/onnx-community/sam2.1-hiera-tiny-ONNX/tree/b9034919d2d898944252ac8984061e0efa48ed21
+Bundled ONNX files are unmodified, from the revision above. Apache License 2.0 (SAM-LICENSE.txt).
+
+ONNX Runtime 1.32.0 for macOS arm64
+https://github.com/microsoft/onnxruntime/releases/tag/v1.32.0
+Copyright (c) Microsoft Corporation. MIT License (ONNXRuntime-LICENSE.txt).
+See ONNXRuntime-ThirdPartyNotices.txt for the bundled third-party notices.

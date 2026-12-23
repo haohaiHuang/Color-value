@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="654" viewBox="0 0 860 654" font-family="-apple-system,PingFang SC,sans-serif">
+  <defs>
+    <clipPath id="coast"><rect x="300" y="243" width="304" height="167" rx="8"/></clipPath>
+    <clipPath id="bridge"><rect x="613" y="243" width="210" height="167" rx="8"/></clipPath>
+  </defs>
+  <rect width="860" height="654" fill="#FFFFFF" data-name="纸张" data-key="paper"/>
+  <rect width="264" height="654" fill="#F1F2EF" data-name="笔记侧栏"/>
+  <path d="M264 0V654" stroke="#D7DAD5" data-line="栏间分隔"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M28 25l-8 8 8 8" fill="none" stroke="#3F554A" data-line="返回"/>
+    <path fill="none" d="M226 25h-9q-3 0-3 3v12q0 3 3 3h13q3 0 3-3v-8m-10 2 12-12 3 3-12 12-5 2Z" stroke="#3F554A" data-line="新建笔记"/>
+    <path d="M297 24h22v18h-22zm7 0v18M354 28l-6 6 6 6m-5-6h14a6 6 0 0 1 6 6M402 28l6 6-6 6m5-6h-14a6 6 0 0 0-6 6" stroke="#48564F" data-line="编辑工具"/>
+    <path d="M755 33v9h20V29h-6m-8 0h-6m10 5V20l-6 6m6-6 6 6" stroke="#3E4A44" data-line="分享图标"/>
+    <path d="M805 33h.1m8 0h.1m8 0h.1" stroke-width="4" stroke="#3E4A44" data-line="更多图标"/>
+  </g>
+  <text x="42" y="41" font-size="21" font-weight="620" fill="#1E3028" data-name="文件夹名">旅行拍摄</text>
+  <text x="145" y="40" font-size="17" font-weight="500" fill="#435447" data-name="笔记数量">5</text>
+  <rect x="16" y="65" width="232" height="36" rx="8" fill="#E3E6E1" data-name="搜索框"/>
+  <path d="M37 75a7 7 0 1 0 .1 0m5 12 5 5" stroke="#59615D" stroke-width="2" fill="none" stroke-linecap="round" data-line="搜索图标"/>
+  <text x="58" y="89" font-size="16" fill="#536057" data-name="搜索提示">搜索此文件夹</text>
+  <text x="24" y="135" font-size="16" font-weight="550" fill="#414F47" data-name="分组标题">置顶</text>
+  <rect x="12" y="148" width="240" height="91" rx="10" fill="#D3E2D4" data-name="卡片背景" data-key="card"/>
+  <text x="26" y="176" font-size="20" font-weight="630" fill="#213E30" data-name="卡片标题" data-key="title">大苏尔取景计划</text>
+  <text x="26" y="202" font-size="16" fill="#415D4F" data-name="卡片摘要" data-key="summary">先拍海岸全景，再补桥拱。</text>
+  <text x="26" y="224" font-size="14" fill="#49604F" data-name="卡片时间">今天　09:24</text>
+  <path d="M219 165l11 10m-8-11-6 8-4 1 10 10 1-4 8-6m-14 5-6 6" fill="none" stroke="#4F7258" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-line="置顶图标"/>
+  <text x="24" y="272" font-size="16" font-weight="550" fill="#414F47" data-name="分组标题">最近编辑</text>
+  <rect x="12" y="284" width="240" height="85" rx="9" fill="#F1F2EF" data-name="卡片背景"/>
+  <text x="26" y="310" font-size="19" font-weight="600" fill="#212F29" data-name="卡片标题">器材租借清单</text>
+  <text x="26" y="334" font-size="16" fill="#505953" data-name="卡片摘要">还缺一支 70–200 mm 镜头</text>
+  <text x="26" y="356" font-size="14" fill="#5D675F" data-name="卡片时间">昨天　18:12</text>
+  <rect x="12" y="374" width="240" height="85" rx="9" fill="#F1F2EF" data-name="卡片背景"/>
+  <text x="26" y="400" font-size="19" font-weight="600" fill="#212F29" data-name="卡片标题">蒙特雷住宿</text>
+  <text x="26" y="424" font-size="16" fill="#505953" data-name="卡片摘要">到店前打电话确认停车位</text>
+  <text x="26" y="446" font-size="14" fill="#5D675F" data-name="卡片时间">6 月 14 日</text>
+  <rect x="12" y="464" width="240" height="85" rx="9" fill="#F1F2EF" data-name="卡片背景"/>
+  <text x="26" y="490" font-size="19" font-weight="600" fill="#212F29" data-name="卡片标题">一号公路路线</text>
+  <text x="26" y="514" font-size="16" fill="#505953" data-name="卡片摘要">卡梅尔出发，沿海岸向南</text>
+  <text x="26" y="536" font-size="14" fill="#5D675F" data-name="卡片时间">6 月 12 日</text>
+  <rect x="12" y="554" width="240" height="85" rx="9" fill="#F1F2EF" data-name="卡片背景"/>
+  <text x="26" y="580" font-size="19" font-weight="600" fill="#212F29" data-name="卡片标题">交片规格</text>
+  <text x="26" y="604" font-size="16" fill="#505953" data-name="卡片摘要">横版长边 4000 px，保留原片</text>
+  <text x="26" y="626" font-size="14" fill="#5D675F" data-name="卡片时间">6 月 9 日</text>
+  <path d="M26 371H239M26 461H239M26 551H239M264 63H860" fill="none" stroke="#D5DAD6" data-line="笔记分隔线"/>
+  <text x="505" y="40" font-family="Georgia,serif" font-size="22" fill="#32463B" data-name="文字格式">Aa</text>
+  <path d="M564 26l3 3 6-7m-9 16 3 3 6-7m6-8h10m-10 12h10M621 25h23v17h-23zm7 0v17m-7-11h23M682 34l12-11a5 5 0 0 1 7 7l-13 12a7 7 0 0 1-10-10l11-11m-5 15 12-11" fill="none" stroke="#44534B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-line="清单与附件"/>
+  <text x="300" y="102" font-size="16" fill="#5D685F" data-name="文章日期">6 月 16 日　09:24　已同步</text>
+  <text x="298" y="155" font-size="37" font-weight="680" fill="#202E27" data-name="笔记标题" data-key="heading">大苏尔取景计划</text>
+  <text x="300" y="196" font-size="19" fill="#35443B" data-name="拍摄说明">先拍海岸全景，再补桥拱。横拍时给左边的海面</text>
+  <text x="300" y="224" font-size="19" fill="#35443B" data-name="拍摄说明">留出标题的位置。竖拍时把桥墩下的山谷也收进来。</text>
+  <image href="photos/13823.jpg" x="300" y="243" width="304" height="167" preserveAspectRatio="xMidYMid slice" clip-path="url(#coast)"/>
+  <image href="photos/22602.jpg" x="613" y="243" width="210" height="167" preserveAspectRatio="xMidYMid slice" clip-path="url(#bridge)"/>
+  <text x="300" y="435" font-size="15" fill="#565F59" data-name="图注">取景参考　/　The Library of Congress, Carol M. Highsmith Archive</text>
+  <text x="300" y="483" font-size="23" font-weight="620" fill="#1D2D25" data-name="清单标题">出发前确认</text>
+  <text x="822" y="482" font-size="16" text-anchor="end" fill="#27573F" data-name="清单进度">1 / 3 已完成</text>
+  <circle cx="312" cy="516" r="10" fill="#33734F" data-name="完成标记"/>
+  <path d="M307 516l4 4 7-8" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" data-line="对勾"/>
+  <text x="335" y="523" font-size="18" fill="#394B40" data-name="清单项">预订蒙特雷的住宿</text>
+  <path d="M335 516H480" fill="none" stroke="#617464" stroke-width="1.5" data-line="完成划线"/>
+  <circle cx="312" cy="556" r="10" fill="none" stroke="#829287" stroke-width="2" data-line="待办标记"/>
+  <text x="335" y="563" font-size="18" fill="#25392D" data-name="清单项">向器材店确认长焦镜头的取件时间</text>
+  <circle cx="312" cy="596" r="10" fill="none" stroke="#829287" stroke-width="2" data-line="待办标记"/>
+  <text x="335" y="603" font-size="18" fill="#25392D" data-name="清单项">下载离线地图，标出两个拍摄点</text>
+</svg>

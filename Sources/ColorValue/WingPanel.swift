@@ -99,7 +99,7 @@ final class WingPanel: NSObject {
         self.model = model
         super.init()
         // 兜底（真机反馈红钮关闭联动失效）：主窗换成新 NSWindow 实例时 MainGeometry
-        // 的窗口专属观察可能挂不到；全局监听任何「非设置窗的 titled 窗」关闭 / 最小化即收翼。
+        // 的窗口专属观察可能挂不到；全局监听拾色主窗关闭 / 最小化，不受 Studio 窗口影响。
         let center = NotificationCenter.default
         for name in [NSWindow.willCloseNotification, NSWindow.willMiniaturizeNotification] {
             center.addObserver(self, selector: #selector(mainWindowGoingAway(_:)),
@@ -122,12 +122,9 @@ final class WingPanel: NSObject {
         NotificationCenter.default.removeObserver(self)
     }
 
-    /// 主窗（titled、非设置窗口、非附着面板自身）即将关闭 / 最小化 → 立即收翼。
     @objc private func mainWindowGoingAway(_ notification: Notification) {
-        // 附着面板是 borderless，本来就过不了 titled 过滤，无需再判 wingWindow。
         guard let window = notification.object as? NSWindow,
-              window.styleMask.contains(.titled),
-              window.identifier != ColorValueApp.settingsWindowID else { return }
+              window.identifier?.rawValue == LaunchDestination.picker.rawValue else { return }
         closeNow()
     }
 

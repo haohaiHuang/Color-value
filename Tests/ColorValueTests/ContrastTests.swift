@@ -14,6 +14,32 @@ struct ContrastTests {
         #expect(Contrast.ratio(black, black) == 1)
     }
 
+    @Test("任意灰阶及常见色块的文字和读数达到 AAA")
+    func swatchReadouts() {
+        let samples = [
+            black, white,
+            ColorFormat.RGB(0x77, 0x77, 0x77),
+            ColorFormat.RGB(0x8E, 0x8E, 0x93),
+            ColorFormat.RGB(255, 0, 0), ColorFormat.RGB(0, 255, 0),
+            ColorFormat.RGB(0, 0, 255), ColorFormat.RGB(255, 255, 0),
+            ColorFormat.RGB(0, 255, 255), ColorFormat.RGB(255, 0, 255)
+        ] + (0...255).map { ColorFormat.RGB($0, $0, $0) }
+
+        for color in samples {
+            let readout = PanelToken.swatchReadout(color)
+            #expect(Contrast.ratio(readout.foreground, readout.backing ?? color) >= Contrast.normalAAA)
+            #expect(readout.foreground == black || readout.foreground == white)
+            #expect(readout.backing != nil ? Contrast.ratio(readout.foreground, color) < Contrast.normalAAA : true)
+            let label = PanelToken.swatchReadout(color, minimum: Contrast.normalAA)
+            #expect(Contrast.ratio(label.foreground, label.backing ?? color) >= Contrast.normalAA)
+            #expect(label.backing == nil)
+        }
+        #expect(PanelToken.swatchReadout(black).backing == nil)
+        #expect(PanelToken.swatchReadout(white).backing == nil)
+        #expect(PanelToken.swatchReadout(ColorFormat.RGB(0x77, 0x77, 0x77)).backing != nil)
+        #expect(PanelToken.swatchReadout(ColorFormat.RGB(0x8E, 0x8E, 0x93)).backing != nil)
+    }
+
     @Test("与前后顺序无关")
     func orderIndependent() {
         let a = ColorFormat.RGB(30, 60, 90)

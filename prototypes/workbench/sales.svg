@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="648" viewBox="0 0 860 648" font-family="-apple-system,PingFang SC,sans-serif">
+  <defs>
+    <linearGradient id="wash" x2="0" y2="1"><stop stop-color="#A2BBD2" stop-opacity=".14"/><stop offset="1" stop-color="#A2BBD2" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="860" height="648" fill="#101C26" data-name="看板背景" data-key="page"/>
+  <text x="34" y="50" fill="#F7F9FC" font-size="27" font-weight="650" data-name="看板标题">销售分析</text>
+  <text x="187" y="48" fill="#C2D0DA" font-size="17" data-name="销售渠道">全部渠道</text>
+  <path d="M166 29V51m103-12 6 6 6-6" stroke="#B5C6D6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" data-line="切换渠道"/>
+  <rect x="552" y="19" width="272" height="42" rx="9" fill="#1C2E3C" stroke="#3C5063" data-name="日期底色"/>
+  <path d="M574 32h17v17h-17Zm0 5h17m-13-8v5m9-5v5m210 4 5 5 5-5" fill="none" stroke="#D0DDE6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-line="选择日期"/>
+  <text x="603" y="46" font-size="17" fill="#EAF0F6" data-name="统计周期">2025.11.03 – 11.09</text>
+  <path d="M34 81H826M34 224H826M313 106v93M573 106v93" fill="none" stroke="#344756" data-line="指标分隔"/>
+  <g font-weight="500" font-size="18">
+    <text x="35" y="121" fill="#C2D0DA" data-name="指标名称">实付金额</text>
+    <text x="342" y="121" fill="#C2D0DA" data-name="指标名称">支付订单</text>
+    <text x="602" y="121" fill="#C2D0DA" data-name="指标名称">客单价</text>
+  </g>
+  <g font-size="39" font-weight="620" letter-spacing="-.8">
+    <text x="32" y="166" fill="#FCFDFC" data-name="实付金额" data-key="sales">¥144,000</text>
+    <text x="340" y="166" fill="#FCFDFC" data-name="支付订单">800</text>
+    <text x="600" y="166" fill="#FCFDFC" data-name="客单价">¥180</text>
+  </g>
+  <g font-size="16">
+    <text x="35" y="199" fill="#AABDCB" data-name="上周金额">上周 ¥120,000</text>
+    <text x="342" y="199" fill="#AABDCB" data-name="上周订单">上周 750</text>
+    <text x="602" y="199" fill="#AABDCB" data-name="上周客单价">上周 ¥160</text>
+  </g>
+  <g font-size="17" font-weight="600">
+    <text x="179" y="199" fill="#A8E68C" data-name="金额增幅" data-key="change">↑ 20.0%</text>
+    <text x="444" y="199" fill="#A8E68C" data-name="订单增幅">↑ 6.7%</text>
+    <text x="716" y="199" fill="#A8E68C" data-name="客单增幅">↑ 12.5%</text>
+  </g>
+  <text x="35" y="266" font-weight="600" font-size="20" fill="#F2F7FA" data-name="图表标题">每日实付金额（元）</text>
+  <text x="514" y="265" fill="#D7E4EC" font-size="16" data-name="本周日期">11.03 – 11.09</text>
+  <text x="711" y="265" fill="#D7E4EC" font-size="16" data-name="上周日期">10.27 – 11.02</text>
+  <path d="M100 300H805M100 350H805M100 400H805M100 450H805M100 500H805" fill="none" stroke="#344654" data-line="金额网格"/>
+  <g font-size="15" text-anchor="end">
+    <text x="83" y="305" fill="#AFC3D2" data-name="金额刻度">30,000</text>
+    <text x="83" y="355" fill="#AFC3D2" data-name="金额刻度">25,000</text>
+    <text x="83" y="405" fill="#AFC3D2" data-name="金额刻度">20,000</text>
+    <text x="83" y="455" fill="#AFC3D2" data-name="金额刻度">15,000</text>
+    <text x="83" y="505" fill="#AFC3D2" data-name="金额刻度">10,000</text>
+  </g>
+  <path d="M100 462L215 426L330 408L445 432L560 372L675 312L790 348V500H100Z" fill="url(#wash)" pointer-events="none"/>
+  <path d="M670 259h30 M100 468L215 456L330 426L445 444L560 420L675 384L790 402" fill="none" stroke="#BFA9FF" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round" data-line="上周实付" data-key="baseline"/>
+  <path d="M473 259h28 M100 462L215 426L330 408L445 432L560 372L675 312L790 348" fill="none" stroke="#55E1C1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" data-line="本周实付" data-key="series"/>
+  <g fill="#101C26" stroke="#DDFDF6" stroke-width="2.5" pointer-events="none">
+    <circle cx="100" cy="462" r="4"/><circle cx="215" cy="426" r="4"/><circle cx="330" cy="408" r="4"/><circle cx="445" cy="432" r="4"/><circle cx="560" cy="372" r="4"/><circle cx="675" cy="312" r="6"/><circle cx="790" cy="348" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="16">
+    <text x="100" y="532" fill="#BCCFDB" data-name="星期">周一</text>
+    <text x="215" y="532" fill="#BCCFDB" data-name="星期">周二</text>
+    <text x="330" y="532" fill="#BCCFDB" data-name="星期">周三</text>
+    <text x="445" y="532" fill="#BCCFDB" data-name="星期">周四</text>
+    <text x="560" y="532" fill="#BCCFDB" data-name="星期">周五</text>
+    <text x="675" y="532" fill="#BCCFDB" data-name="星期">周六</text>
+    <text x="790" y="532" fill="#BCCFDB" data-name="星期">周日</text>
+  </g>
+  <rect x="34" y="561" width="792" height="61" rx="10" fill="#1B303D" data-name="周末摘要底"/>
+  <path d="M58 598l11-12 8 6 14-15m-11 0h11v11" fill="none" stroke="#55E1C1" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" data-line="趋势标记"/>
+  <text x="111" y="599" font-size="18" font-weight="520" fill="#E4F2F5" data-name="周末摘要">周六实付最高，达 ¥28,800。周末两天合计 ¥54,000，占全周的 37.5%。</text>
+</svg>

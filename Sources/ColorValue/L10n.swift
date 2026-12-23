@@ -166,6 +166,9 @@ enum L10n {
         "亮色": "Light",
         "暗色": "Dark",
         "语言": "Language",
+        "启动时打开": "Open at launch",
+        "打开 Studio": "Open Studio",
+        "拾色": "ColorValue",
         // 主菜单（系统语言为英文时归一）
         "文件": "File",
         "编辑": "Edit",
@@ -230,7 +233,34 @@ enum L10n {
         "至少保留 1 项": "Keep at least one",
         "最多勾选 %@ 项": "Up to %@ formats",
         "已勾选 %@ / 8": "%@ of 8 selected",
-        "关闭设置": "Close Settings"
+        "关闭设置": "Close Settings",
+        // Studio 照片处理错误，在展示时按当前语言翻译。
+        "无法读取这张照片，请换一张图片。": "Couldn't read this photo. Try another image.",
+        "无法生成试色图。": "Couldn't create the color preview.",
+        "无法创建 PNG。": "Couldn't create the PNG.",
+        "无法导出试色结果。": "Couldn't export the color result.",
+        "这里是透明区域，请点在物体上。": "This area is transparent. Click on an object.",
+        "请在选区起点以外的位置排除误选。": "Choose an exclusion point outside the selection's starting point.",
+        "模型下载未完成，请检查网络后重新点选物体。": "The model didn't finish downloading. Check your connection and try the object again.",
+        "系统模型仍未就绪，请稍后重试。": "The system model isn't ready yet. Try again shortly.",
+        "请换个位置点选。": "Try selecting a different spot.",
+        "选区未覆盖落点，请点在物体内部。": "The selection missed the clicked point. Click inside the object.",
+        "无法读取 Vision 选区。": "Couldn't read the Vision selection.",
+        "选区为空。": "The selection is empty.",
+        "暂不支持此 Vision 选区格式。": "This Vision selection format isn't supported.",
+        "无法载入换色算法。": "Couldn't load the recoloring algorithm.",
+        "无法初始化试色工具。": "Couldn't initialize the color tool.",
+        "无法重建试色结果。": "Couldn't rebuild the color result.",
+        "无法载入选区算法。": "Couldn't load the selection algorithm.",
+        "无法载入图像数据。": "Couldn't load the image data.",
+        "无法生成选区数据。": "Couldn't create the selection data.",
+        "试色失败，请重新点选。": "Coloring failed. Select the object again.",
+        "这个选区已添加 10 个排除点，请先撤销一个排除点。": "This selection has 10 exclusion points. Undo one before adding another.",
+        "请输入六位 HEX 色值，例如 386DA0。": "Enter a six-digit HEX color, such as 386DA0.",
+        "无法创建预览。": "Couldn't create the preview.",
+        "无法生成预览。": "Couldn't render the preview.",
+        "没有这张样片。": "This sample photo is unavailable.",
+        "无法读取图片。": "Couldn't read the image."
     ]
 
     /// 角色格短名（与取色目标的「背景 → Background」区分：角色用 Bg）。

@@ -201,7 +201,13 @@ final class MenuController: NSObject {
         // 应用菜单名同理——translateMenu 会把「取色」误翻成 Pick，这里显式钉住。
         let title = L10n.lang == "en" ? "ColorValue" : "拾色"
         for window in NSApp.windows where window.styleMask.contains(.titled) {
-            window.title = title
+            if window.identifier == ColorValueApp.settingsWindowID {
+                window.title = L10n.tr("设置")
+            } else if window.identifier?.rawValue == LaunchDestination.studio.rawValue {
+                window.title = title + " Studio"
+            } else if window === ColorValueApp.mainWindow() {
+                window.title = title
+            }
         }
         NSApp.mainMenu?.items.first?.title = title
     }

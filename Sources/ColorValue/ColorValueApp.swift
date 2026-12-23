@@ -1,13 +1,45 @@
 import AppKit
 import SwiftUI
 
+enum StudioGuide: String {
+    case guide, video
+
+    @MainActor func open() async -> Bool {
+        let workspace = NSWorkspace.shared
+        // Resolve the HTTPS handler without loading a remote page. HTML may be associated with an editor.
+        let resource = L10n.lang == "en" ? rawValue + "-en" : rawValue
+        guard let page = Bundle.main.url(forResource: resource, withExtension: "html"),
+              let browser = workspace.urlForApplication(toOpen: URL(string: "https://example.invalid/")!)
+        else { return false }
+        do {
+            _ = try await workspace.open([page], withApplicationAt: browser, configuration: .init())
+            return true
+        } catch { return false }
+    }
+}
+
+enum LaunchDestination: String {
+    case picker, studio
+    static let key = "launchDestination"
+
+    static func read(from defaults: UserDefaults = .standard) -> Self {
+        defaults.string(forKey: key).flatMap(Self.init(rawValue:)) ?? .picker
+    }
+
+    @MainActor var window: NSWindow? {
+        NSApp.windows.first { $0.identifier?.rawValue == rawValue }
+    }
+}
+
 @main
 struct ColorValueApp: App {
-    @StateObject private var model = PanelModel()
-    /// 展开翼窗口控制器：常驻观察 model（交接稿 §4），由入口按钮开合。
-    @State private var wing: WingPanel?
-    /// 顶栏状态项：收起 / 弹出主面板。
-    private let status = StatusToggle()
+    @StateObject private var studio = StudioSession()
+    @AppStorage("language") private var language = "zh"
+    // 启动时读取一次。设置中的切换只影响下次启动。
+    private let start = LaunchDestination.read()
+    private static var openWindow: OpenWindowAction?
+    private static let status = StatusToggle()
+    private static var wing: WingPanel?
 
     init() {
         // 裸可执行文件（非 .app 包）启动时默认不被当成 UI 应用，需显式声明。
@@ -16,26 +48,105 @@ struct ColorValueApp: App {
         Self.applyAppearance(UserDefaults.standard.string(forKey: "appearance") ?? "system")
     }
     var body: some Scene {
-        WindowGroup {
-            ContentView(model: model, onOpenSettings: { Self.openSettingsWindow() })
-                .onAppear {
-                    // task-32 S8：设置窗口与主窗共享同一 PanelModel（勾选实时反映）。
-                    Self.bindSharedModel(model)
-                    if wing == nil {
-                        wing = WingPanel(model: model)
-                    }
-                    status.install(model: model, wing: wing)
-                    // 全屏置顶（task-18）：安装 + 挂重申监听。
-                    if let main = Self.mainWindow() {
-                        Topmost.shared.install(main)
-                    }
-                    // 设置菜单 + 主菜单本地化（task-23）。
-                    MenuController.shared.install(model: model)
-                }
+        Window(L10n.translateMenu("拾色"), id: LaunchDestination.picker.rawValue) {
+            ContentView(model: studio.model, onOpenSettings: Self.openSettingsWindow)
+                .modifier(WindowSetup(studio: studio, destination: .picker))
         }
-        // 窗口贴合内容尺寸：否则 NSWindow Frame 会把旧的 430×788 存进 defaults，
-        // 内容被垂直居中、上下各空约 100pt（详见 tasks.md task-10）。
+        .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
+        .restorationBehavior(.disabled)
+        .defaultLaunchBehavior(start == .picker ? .presented : .suppressed)
+
+        Window(language == "en" ? "ColorValue Studio" : "拾色 Studio", id: LaunchDestination.studio.rawValue) {
+            StudioRoot(studio: studio, model: studio.model)
+                .modifier(WindowSetup(studio: studio, destination: .studio))
+        }
+        .windowToolbarStyle(.unified(showsTitle: false))
+        .defaultSize(width: 1280, height: 800)
+        .windowResizability(.contentMinSize)
+        .restorationBehavior(.disabled)
+        .defaultLaunchBehavior(start == .studio ? .presented : .suppressed)
+        .commands {
+            CommandGroup(after: .help) {
+                Button(studioText("快速上手", "Quick Start")) {
+                    Self.showStudio()
+                    if studio.page == .contrast { studio.navigate(.palette) }
+                    let page = studio.page == .image ? studio.photoBench : studio.workbench
+                    page.callAsyncJavaScript("showWelcome()", arguments: [:], in: nil, in: .page)
+                }
+                Button(studioText("使用说明", "User Guide")) { showGuide(.guide) }
+                Button(studioText("观看操作视频", "Watch Tutorial")) { showGuide(.video) }
+            }
+            CommandMenu(studioText("颜色", "Color")) {
+                ForEach(Array(StudioPage.tabs.enumerated()), id: \.offset) { index, page in
+                    Button(page.name) { studio.show(page) }
+                        .disabled(studio.modalPages.contains(studio.page))
+                        .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
+                }
+                Divider()
+                Button(studioText("取色并固定", "Pick and Pin")) { studio.sample(pin: true) }
+                    .keyboardShortcut("p", modifiers: [.command, .shift])
+                Button(studioText("连续取色 · Esc 结束", "Collect · Esc to finish")) { studio.sample(collect: true) }
+                Button(studioText("显示全部色卡", "Show All Cards")) { studio.cards.revealAll() }
+                Button(studioText("关闭全部色卡", "Close All Cards")) { studio.cards.closeAll() }
+                Button(studioText("冻结屏幕", "Freeze Screen")) { studio.freeze() }
+                    .keyboardShortcut("f", modifiers: [.command, .shift])
+                Button(studioText("固定选中颜色", "Pin Selected Color")) {
+                    studio.pinSelected()
+                }
+                    .keyboardShortcut("d", modifiers: [.command, .shift])
+                Divider()
+                Button(studioText("拾色", "ColorValue")) { Self.showPicker() }
+                    .keyboardShortcut("e", modifiers: [.command, .shift])
+            }
+        }
+    }
+
+    private func showGuide(_ page: StudioGuide) {
+        Task {
+            if !(await page.open()) {
+                studio.issue = studioText("无法打开教程，请检查应用资源和默认浏览器。",
+                                          "Couldn’t open the tutorial. Check the app resources and default browser.")
+            }
+        }
+    }
+
+    private struct WindowSetup: ViewModifier {
+        let studio: StudioSession
+        let destination: LaunchDestination
+        @Environment(\.openWindow) private var open
+
+        func body(content: Content) -> some View {
+            content.onAppear {
+                ColorValueApp.openWindow = open
+                ColorValueApp.sharedModelInstance = studio.model
+                if wing == nil { wing = WingPanel(model: studio.model) }
+                status.install(model: studio.model, wing: wing)
+                MenuController.shared.install(model: studio.model)
+                if destination == .picker, let main = mainWindow() {
+                    Topmost.shared.install(main)
+                }
+            }
+        }
+    }
+
+    static func showStudio() { present(.studio) }
+    static func showPicker() { present(.picker) }
+
+    /// 隐藏来源窗口而不销毁 WebKit 和当前编辑。只允许拾色浮窗承载侧翼。
+    private static func present(_ destination: LaunchDestination) {
+        let source: LaunchDestination = destination == .studio ? .picker : .studio
+        if destination == .studio {
+            wing?.closeNow()
+            NSApp.windows.first { $0.identifier == settingsWindowID }?.orderOut(nil)
+        }
+        source.window?.orderOut(nil)
+        openWindow?(id: destination.rawValue)
+        if let target = destination.window {
+            if target.isMiniaturized { target.deminiaturize(nil) }
+            target.makeKeyAndOrderFront(nil)
+        }
+        NSApp.activate()
     }
 
     /// task-32 S8：⌘, 与标题行 ⚙ 共用的设置窗口（复用已开的，避免多份）。
@@ -64,7 +175,7 @@ struct ColorValueApp: App {
     /// 设置窗贴主面板右侧（放不下改左侧），顶边对齐；都放不下时夹回屏幕可视区。
     /// 真机反馈：默认弹出位置离主面板很远。
     private static func placeNearMain(_ window: NSWindow) {
-        guard let main = mainWindow(),
+        guard let main = mainWindow(), main.isVisible,
               let visible = (main.screen ?? NSScreen.main)?.visibleFrame else {
             window.center()
             return
@@ -83,19 +194,11 @@ struct ColorValueApp: App {
 
     static let settingsWindowID = NSUserInterfaceItemIdentifier("cv-settings")
 
-    /// 主面板窗口（排除设置窗：设置窗也是 titled，取错会拿它当几何基准）。
-    static func mainWindow() -> NSWindow? {
-        NSApp.windows.first { $0.styleMask.contains(.titled) && $0.identifier != settingsWindowID }
-    }
+    static func mainWindow() -> NSWindow? { LaunchDestination.picker.window }
 
     /// 设置窗口共享 PanelModel（与主窗同实例，勾选实时反映到主面板）。
     private static func sharedModel() -> PanelModel {
         sharedModelInstance ?? PanelModel()
-    }
-
-    /// 主窗启动时注入共享实例（ColorValueApp.onAppear）。
-    static func bindSharedModel(_ model: PanelModel) {
-        sharedModelInstance = model
     }
 
     private static var sharedModelInstance: PanelModel?
@@ -248,6 +351,9 @@ private final class StatusToggle: NSObject {
             let sample = NSMenuItem(title: L10n.tr("取色"), action: #selector(sample), keyEquivalent: "")
             sample.target = self
             menu.addItem(sample)
+            let studio = NSMenuItem(title: "Studio", action: #selector(openStudio), keyEquivalent: "")
+            studio.target = self
+            menu.addItem(studio)
             // 设置入口（task-23）：级联子菜单，与菜单栏「设置」同一套构建。
             let settings = NSMenuItem(title: L10n.tr("设置"), action: nil, keyEquivalent: "")
             settings.submenu = MenuController.shared.makeSettingsMenu()
@@ -272,13 +378,14 @@ private final class StatusToggle: NSObject {
         }
     }
 
+    @objc private func openStudio() { ColorValueApp.showStudio() }
+
     @objc private func quit() {
         NSApp.terminate(nil)
     }
 
     private func toggle() {
-        guard let main = ColorValueApp.mainWindow() else { return }
-        if main.isVisible {
+        if let main = ColorValueApp.mainWindow(), main.isVisible, !main.isMiniaturized {
             // 统一为「主窗体先收、配色参考后收」（task-20 拍板，与最小化按钮一致）；
             // closeNow 含状态失配兕底（task-22），动画超时兕底见 WingPanel.syncWindow。
             main.orderOut(nil)
@@ -288,9 +395,7 @@ private final class StatusToggle: NSObject {
                 model?.closeWing(refocus: false)
             }
         } else {
-            Topmost.shared.apply(main)
-            main.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            ColorValueApp.showPicker()
         }
     }
 }

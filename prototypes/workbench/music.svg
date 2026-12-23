@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" font-family="-apple-system, PingFang SC, sans-serif">
+  <defs>
+    <linearGradient id="shine" x2=".75" y2="1">
+      <stop stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".32" stop-color="#FFFFFF" stop-opacity=".15"/>
+      <stop offset=".43" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".7" stop-opacity=".4"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".12"/>
+    </linearGradient>
+    <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <rect width="720" height="560" fill="#F2EADC" data-name="播放器背景" data-key="player"/>
+  <path d="M45 39v-8m6 13V26m6 22V22m6 20V28m6 11v-8" fill="none" stroke="#A23224" stroke-width="3.5" stroke-linecap="round" data-line="声波标记"/>
+  <text x="83" y="41" font-size="16" font-weight="700" letter-spacing="3" data-name="唱片栏目" fill="#452B26">LISTENING ROOM</text>
+  <text x="674" y="41" text-anchor="end" font-size="14" letter-spacing="2" font-weight="600" data-name="曲目编号" fill="#6B5147">SIDE A　/　04</text>
+  <ellipse cx="366" cy="351" rx="189" ry="10" opacity=".12" fill="#58342A" pointer-events="none"/>
+  <circle cx="441" cy="211" r="139" fill="#231F23" data-name="黑胶唱片"/>
+  <g fill="none" stroke-width="1.2" opacity=".5" pointer-events="none">
+    <path d="M441 76a135 135 0 1 1-.1 0M441 81a130 130 0 1 1-.1 0M441 84a127 127 0 1 1-.1 0M441 87a124 124 0 1 1-.1 0M441 90a121 121 0 1 1-.1 0M441 93a118 118 0 1 1-.1 0M441 99a112 112 0 1 1-.1 0M441 102a109 109 0 1 1-.1 0M441 105a106 106 0 1 1-.1 0M441 108a103 103 0 1 1-.1 0M441 111a100 100 0 1 1-.1 0M441 117a94 94 0 1 1-.1 0M441 120a91 91 0 1 1-.1 0M441 123a88 88 0 1 1-.1 0M441 126a85 85 0 1 1-.1 0M441 129a82 82 0 1 1-.1 0M441 132a79 79 0 1 1-.1 0M441 138a73 73 0 1 1-.1 0M441 141a70 70 0 1 1-.1 0M441 144a67 67 0 1 1-.1 0M441 153a58 58 0 1 1-.1 0" stroke="#5B5757"/>
+  </g>
+  <circle cx="441" cy="211" r="138" fill="url(#shine)" pointer-events="none"/>
+  <circle cx="441" cy="211" r="49" fill="#C74430" data-name="唱片标签"/>
+  <circle cx="441" cy="211" r="42" fill="none" stroke="#F1B788" data-line="标签描边"/>
+  <circle cx="441" cy="211" r="6" fill="#F2EADC" data-name="唱片轴孔"/>
+  <path d="M154 82H424V350H154Z" fill="#000000" opacity=".18" pointer-events="none"/>
+  <rect x="136" y="73" width="276" height="276" fill="#90261C" data-name="唱片封套" data-key="cover"/>
+  <text x="154" y="105" font-family="Baskerville,serif" font-weight="600" font-style="italic" font-size="23" fill="#FFF2CF" data-name="专辑名称">Après-midi</text>
+  <text x="393" y="102" text-anchor="end" font-size="13" letter-spacing="1.4" fill="#FFF2CF" data-name="唱片版号">JC 04</text>
+  <circle cx="278" cy="205" r="77" fill="#FFDDA0" data-name="落日" data-key="sun"/>
+  <path d="M136 189Q195 166 248 214T350 213Q382 199 412 201V349H136Z" fill="#EF7742" data-name="远丘"/>
+  <path d="M136 227C210 278 276 203 322 223S371 242 412 224V349H136Z" fill="#70232D" data-name="暗红山谷"/>
+  <path d="M136 238Q176 222 225 247T310 259Q381 231 412 257V349H136Z" fill="#361E2D" data-name="山影"/>
+  <path d="M136 252Q196 239 257 267T412 270M136 263Q195 247 263 278T412 281M136 274Q196 257 267 290T412 292M136 285Q200 268 271 301T412 303M136 296Q204 280 273 312T412 314M136 307Q204 292 277 323T412 325M136 318Q205 304 279 335T412 336" stroke="#F48452" stroke-width="1.6" fill="none" data-line="封套曲线"/>
+  <rect x="136" y="73" width="276" height="276" filter="url(#paper)" opacity=".12" pointer-events="none"/>
+  <text x="52" y="409" font-size="35" font-weight="650" letter-spacing="2" fill="#342326" data-name="歌曲标题" data-key="song">午后四时</text>
+  <text x="54" y="439" font-size="18" fill="#5E433A" data-name="歌手名称">季川　/　河畔录音</text>
+  <path d="M649 425C643 419 631 412 631 402C631 392 643 389 649 396C655 389 667 392 667 402C667 412 655 419 649 425Z" fill="#AB362B" data-name="收藏爱心"/>
+  <rect x="54" y="466" width="612" height="5" rx="2.5" fill="#D9CABA" data-name="进度底轨"/>
+  <rect x="54" y="466" width="239" height="5" rx="2.5" fill="#AB362B" data-name="已播放进度"/>
+  <circle cx="293" cy="468.5" r="6" fill="#AB362B" data-name="进度滑块"/>
+  <text x="54" y="510" font-family="Menlo,monospace" font-size="15" fill="#5E433A" data-name="已播放时间">01:46</text>
+  <text x="666" y="510" text-anchor="end" font-family="Menlo,monospace" font-size="15" fill="#5E433A" data-name="歌曲时长">04:32</text>
+  <path d="M271 502h3v20h-3Zm4 10 17-10v20Z" fill="#342326" data-name="上一曲"/>
+  <circle cx="360" cy="512" r="29" fill="#5C2634" data-name="播放按钮" data-key="play"/>
+  <path d="M353 500Q353 498 355 499L374 511Q376 512 374 513L355 525Q353 526 353 524Z" fill="#FFF7EB" data-name="播放图标"/>
+  <path d="M446 502h3v20h-3Zm-1 10-17-10v20Z" fill="#342326" data-name="下一曲"/>
+</svg>

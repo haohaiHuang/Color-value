@@ -155,15 +155,6 @@ struct ReadabilitySection: View {
         var bg: ColorFormat.RGB { bgs.first ?? ColorFormat.RGB(0, 0, 0) }
     }
 
-    /// 原型 okC / badC：随配色明暗切换（token: checkPassRGB / checkFailRGB）。
-    private var okColor: ColorFormat.RGB {
-        model.mode == .dark ? PanelToken.checkPassRGB.dark : PanelToken.checkPassRGB.light
-    }
-
-    private var badColor: ColorFormat.RGB {
-        model.mode == .dark ? PanelToken.checkFailRGB.dark : PanelToken.checkFailRGB.light
-    }
-
     var body: some View {
         let scheme = model.currentScheme
         let rows = [
@@ -226,9 +217,8 @@ struct ReadabilitySection: View {
                 .font(PanelToken.Typography.checkRatio)
                 .foregroundStyle(PanelToken.textPrimary)
                 .frame(width: 58, alignment: .trailing)
-            grade("AA", pass: aaPass, width: 16)
-            grade("AAA", pass: aaaPass, width: 22)
-                .padding(.leading, PanelToken.Space.scale4)
+            grade("AA", pass: aaPass)
+            grade("AAA", pass: aaaPass)
         }
         .padding(.leading, 0)
     }
@@ -250,27 +240,18 @@ struct ReadabilitySection: View {
             }
     }
 
-    /// AA / AAA：灰字 + 20pt 圆徽章（通过绿底绿叉勾、失败红底红叉）。
-    private func grade(_ title: String, pass: Bool, width: CGFloat) -> some View {
+    /// 判定显示在面板底色上，随窗口外观变化，独立于被检查的配色。
+    private func grade(_ title: String, pass: Bool) -> some View {
         HStack(spacing: PanelToken.Space.scale4) {
             Text(title)
-                .font(PanelToken.Typography.valueLabel)
+                .font(PanelToken.Typography.gradeMark)
                 .foregroundStyle(PanelToken.textSecondary)
-                .frame(width: width, alignment: .trailing)
-            ZStack {
-                Circle()
-                    .fill(
-                        Color(pass ? okColor : badColor)
-                            .opacity(
-                                pass ? PanelToken.Component.readabilityCheck.passBadgeOpacity
-                                    : PanelToken.Component.readabilityCheck.failBadgeOpacity
-                            )
-                    )
-                Image(systemName: pass ? "checkmark" : "xmark")
-                    .font(PanelToken.Typography.iconBadge)
-                    .foregroundStyle(Color(pass ? okColor : badColor))
-            }
-            .frame(width: 20, height: 20)
+                .fixedSize()
+            Image(systemName: pass ? "checkmark" : "xmark")
+                .font(PanelToken.Typography.iconBadge)
+                .foregroundStyle(pass ? PanelToken.success : PanelToken.danger)
+                .frame(width: PanelToken.Size.badge, height: PanelToken.Size.badge)
+                .background(pass ? PanelToken.successBadge : PanelToken.dangerBadge, in: Circle())
         }
         .accessibilityLabel(title + L10n.tr(pass ? " 通过" : " 未通过"))
     }

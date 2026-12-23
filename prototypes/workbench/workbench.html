@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<!--LIVE-->
+<!--SERVICES-->
+<title>拾色 Studio · 配色工作台</title>
+<style>/*STYLE*/</style>
+<header class="head">
+ <div class="brand"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
+   <rect x="3" y="19" width="30" height="13" rx="3" fill="#c78d50"/>
+   <rect x="3" y="19" width="30" height="13" rx="3" fill="#82a18a" transform="rotate(-30 9.5 25.5)"/>
+   <rect x="3" y="19" width="30" height="13" rx="3" fill="#25563f" transform="rotate(-60 9.5 25.5)"/>
+   <circle cx="9.5" cy="25.5" r="2" fill="#fcfcfa"/>
+  </svg><h1>拾色<span>Studio</span></h1></div>
+ <p id="guide">拖颜色到画面，或先选对象再点左侧颜色</p>
+ <div class="actions"><button id="settings" class="soft" title="设置" aria-label="设置" data-icon="settings" hidden>设置</button><button class="soft" id="undo" data-icon="undo" title="撤销上次修改 ⌘Z" disabled>撤销</button><button class="btn" id="png" data-icon="save">导出 PNG</button><button class="btn primary" id="css" data-icon="copy">复制 CSS</button></div>
+</header>
+<main>
+ <aside class="left" aria-label="颜色来源">
+  <section class="sources">
+   <div class="row"><h2>颜色来源</h2><button class="square" data-icon="more" id="extraSource" popovertarget="sourceMenu" title="重新提取或整套配色" aria-label="更多配色操作"></button></div>
+   <div class="sourceArt"><div id="picBox"><div id="ref"><canvas id="photo" aria-label="在参考图取色，点取或拖到作品"></canvas></div></div><div id="samples"></div></div>
+   <div class="tools"><button class="btn" data-icon="photo" id="changeSource">换参考图</button><button class="btn" data-icon="pipette" id="pipette">屏幕取色</button></div>
+  </section>
+  <section class="section line"><div class="row"><h3>最近取色</h3><button id="morePast" data-icon="down" aria-expanded="false" aria-label="展开最近取色"></button></div><div class="dots" id="recent"></div></section>
+  <div class="shelf line">
+   <details><summary><span class="row" data-icon="star">我的收藏</span><i data-icon="down"></i></summary><div id="stars" class="dots"></div></details>
+   <details><summary><span class="row" data-icon="palette">我的色板</span><i data-icon="down"></i></summary><div id="paletteList"></div><button id="saveBoard" class="link">保存当前五色</button></details>
+  </div>
+ </aside>
+ <section class="work" aria-label="作品预览">
+  <div class="row" id="bar">
+   <label class="switch"><span id="name"></span><i data-icon="down"></i><select id="scene" aria-label="切换作品"></select></label>
+   <span class="dim" id="selZoom" hidden></span>
+   <div class="tools"><button id="compare" class="soft" data-icon="compare" aria-pressed="false" title="按住查看原稿">按住对比</button><button class="square" data-icon="expand" id="zoom" aria-label="放大点选" title="放大点选"></button><button class="btn" id="import" data-icon="upload" disabled>导入截图</button></div>
+  </div>
+  <div id="canvas"><div id="stage"><div id="ring"></div></div></div>
+  <div id="tray">
+   <div class="row"><h2>作品用色</h2><button id="more" aria-controls="others" class="link" aria-expanded="false"><span></span><i data-icon="down"></i></button></div>
+   <div id="strip"></div><div id="others" hidden></div>
+  </div>
+ </section>
+ <aside class="right" aria-label="所选颜色调整">
+  <section class="adjust">
+   <div class="row"><h2 id="target"></h2><button class="square" id="heart" data-icon="star" aria-label="收藏当前颜色" title="收藏当前颜色"></button></div>
+   <div id="paint"><input id="hex" aria-label="编辑当前 HEX" maxlength="7" spellcheck="false"><button class="square" id="copy" data-icon="copy" title="复制 HEX" aria-label="复制当前 HEX"></button></div>
+   <label class="scope" id="groupLabel"><input type="checkbox" id="group"><span id="groupText"></span></label>
+  </section>
+  <div id="sliders" class="line"></div>
+  <section class="line check"><div class="row">
+    <h2>对比度</h2>
+    <label id="goalPicker" class="switch" hidden>目标<span></span>
+     <select id="goal" aria-label="对比度目标">
+      <option value="4.5">正文 AA · 4.5∶1</option>
+      <option value="7">正文 AAA · 7∶1</option>
+      <option value="3">大字 AA · 3∶1</option>
+     </select><i data-icon="down"></i>
+    </label></div>
+   <div class="row" id="pairState"><div id="pair"></div><span id="pass"></span></div>
+   <div id="checkResult" hidden>
+    <div id="samplesAB"><span id="badge">Aa</span><span id="afterSample">Aa</span></div>
+    <div id="measurements">
+     <span class="reading"><span class="currentLabel">当前</span><span class="compactStatus"></span><span id="ratio"></span></span>
+     <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-6-6 6 6-6 6"/></svg>
+     <span class="reading">建议 <span id="afterRatio"></span></span>
+    </div>
+   </div>
+   <div id="repair" hidden>
+    <div class="row">
+    <label class="switch"><span></span>
+     <select id="scope" aria-label="调整范围">
+      <option value="fg">只改字色</option>
+      <option value="bg">只改底色</option>
+      <option value="both">字色和底色</option>
+     </select><i data-icon="down"></i>
+    </label>
+     <div id="delta"></div>
+    </div>
+    <p id="unavailable" hidden></p>
+   </div>
+   <div id="proposal" hidden>
+    <p id="impact" hidden></p>
+    <div id="repairActions">
+     <button class="btn" id="preview" aria-pressed="false">悬停预览</button>
+     <button class="btn primary" id="fix">采用建议</button>
+    </div>
+   </div>
+  </section>
+ </aside>
+</main>
+<div id="sourceMenu" popover>
+ <button id="refresh" class="soft" data-icon="refresh">重新提取五色</button>
+ <button id="every" class="soft" data-icon="palette">用五色重配整幅作品</button>
+</div>
+<input type="file" accept="image/*" hidden id="refFile">
+<input type="file" accept="image/png,image/jpeg,image/webp" hidden id="shotFile">
+<div id="drop" hidden></div><div id="hint" hidden></div><div id="tip" hidden><i></i><span></span></div><div id="toast" role="status" hidden></div>
+<dialog id="settingsPanel" aria-labelledby="settingsTitle">
+ <div class="row"><h2 id="settingsTitle">设置</h2><button id="closeSettings" class="square" aria-label="关闭设置" data-icon="close"></button></div>
+ <div id="serviceList">
+ <p class="dim">勾选可用于截图重建的服务，导入时选择。全部关闭后，中栏仅显示预设作品，左栏仍可导入图片取色。</p>
+ <h3>本机代理</h3><div id="locals"></div>
+ <div class="row line"><h3>云端服务</h3><button class="link" id="addCloud">＋ 添加 Provider</button></div>
+ <div id="clouds"></div>
+ </div>
+ <form id="cloudForm" autocomplete="off" hidden>
+  <label>名称<input id="cloudName" maxlength="30" required placeholder="工作室"></label>
+  <label>接口地址<input id="endpoint" type="url" maxlength="2048" required placeholder="https://example.com/v1/chat/completions" spellcheck="false"></label>
+  <label>视觉模型 ID<input id="model" required maxlength="128" placeholder="填写服务商提供的模型名称" spellcheck="false"></label>
+  <label>API 密钥<input id="apiKey" type="password" autocomplete="new-password" maxlength="4096" required></label>
+  <small>支持兼容 OpenAI Chat Completions 的图像接口。保存时不会发送请求。</small>
+  <div id="formError" role="alert" hidden></div>
+  <div class="tools"><button type="button" class="btn" id="back">取消</button><button class="btn primary" id="saveCloud">保存</button></div>
+ </form>
+ <p class="dim" id="ephemeral">样机仅在此页保留设置和密钥，刷新或关闭即清空。</p>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle"><h2 id="confirmTitle">从截图生成试色稿</h2><img id="shot" alt="待发送的截图">
+<fieldset id="receivers"><legend>选择重建服务</legend></fieldset><div id="address" class="dim" aria-live="polite"></div>
+<p class="dim">确认后，截图只会发送给选中的服务，可能产生费用。请避开敏感内容。</p><p id="msg" role="status"></p>
+<div class="tools"><button class="btn" id="dismiss">取消</button><button class="btn primary" id="send">发送并生成</button></div></dialog>
+<script type="application/json" id="data"><!--DATA--></script>
+<script>/*APP*/</script>
+</html>

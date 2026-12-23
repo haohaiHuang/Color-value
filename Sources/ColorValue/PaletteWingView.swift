@@ -19,8 +19,7 @@ struct WingSegmentOption<Option: Hashable>: Identifiable {
     var id: Option { value }
 }
 
-/// 翼内分段控件（原型 `.ct-seg.cr-seg`）：外层内边距 2、圆角 7、发丝边；
-/// 项高 24，选中项文字 textPrimary + 选中底 + 投影。
+/// 配色面板和设置共用的紧凑分段，选中项圆角随外框内缩。
 struct WingSegment<Option: Hashable>: View {
     let options: [WingSegmentOption<Option>]
     let selection: Option
@@ -37,31 +36,32 @@ struct WingSegment<Option: Hashable>: View {
                         .font(PanelToken.Typography.wingSegment)
                         .foregroundStyle(
                             selection == option.value
-                                ? PanelToken.textPrimary : PanelToken.textSecondary
+                                ? PanelToken.onAccent : PanelToken.textSecondary
                         )
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .padding(.horizontal, padX)
                         .frame(height: PanelToken.Wing.segHeight)
                         .background {
                             if selection == option.value {
-                                RoundedRectangle(cornerRadius: PanelToken.Radius.segmentItem)
-                                    .fill(PanelToken.segmentSelected)
-                                    .tokenShadow(PanelToken.Shadow.segmentSelected)
-                                    .tokenShadow(PanelToken.Shadow.segmentSelectedSoft)
+                                RoundedRectangle(cornerRadius: PanelToken.Component.segmented.itemRadius)
+                                    .fill(PanelToken.accent)
                             }
                         }
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(selection == option.value ? .isSelected : [])
             }
         }
         .padding(PanelToken.Space.scale2)
         .background(
-            RoundedRectangle(cornerRadius: PanelToken.Radius.segment)
+            RoundedRectangle(cornerRadius: PanelToken.Component.segmented.radius)
                 .fill(PanelToken.fieldBackground)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: PanelToken.Radius.segment)
-                .strokeBorder(PanelToken.hairline, lineWidth: 1)
+            RoundedRectangle(cornerRadius: PanelToken.Component.segmented.radius)
+                .strokeBorder(PanelToken.controlEdge, lineWidth: 1)
         )
     }
 }
@@ -158,7 +158,7 @@ struct PaletteWingView: View {
     // MARK: - ① 顶行：一级页签 + 明暗 + 关闭（S3）
 
     private var topRow: some View {
-        HStack(spacing: PanelToken.Space.scale8) {
+        HStack(spacing: PanelToken.Space.scale4) {
             WingSegment(
                 options: [
                     WingSegmentOption(value: PaletteEngine.Perspective.roles, label: L10n.tr("角色配色")),
@@ -392,9 +392,8 @@ struct PaletteWingView: View {
         Text(L10n.trf("基于当前取色 %@ 的参考色，不影响角色配色", model.pickHex))
             .font(PanelToken.Typography.refNote)
             .foregroundStyle(PanelToken.textSecondary)
-            .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: PanelToken.Size.palette.refNote)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: PanelToken.Size.palette.refNote, alignment: .leading)
     }
 
     private func roleCell(_ key: PaletteEngine.RoleKey) -> some View {
@@ -421,6 +420,7 @@ struct PaletteWingView: View {
             ExportButton(
                 model: model,
                 key: "x-css",
+                primary: true,
                 title: L10n.tr("复制 CSS 变量"),
                 text: model.cssText()
             )

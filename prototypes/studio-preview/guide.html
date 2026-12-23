@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拾色 Studio 使用说明</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f2ee;color:#252823;margin:0;font:16px/1.8 -apple-system,"PingFang SC",sans-serif}main{max-width:800px;margin:auto;padding:50px 32px 76px}h1,h2,h3{font-weight:550;line-height:1.35}h1{font-size:32px;margin:10px 0}h2{font-size:23px;margin:0 0 14px}h3{font-size:17px;margin:22px 0 4px}p{margin:6px 0 14px}nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin:24px 0}a{color:#204d3c;text-underline-offset:4px}section{border-top:1px solid #d7d6cf;padding:30px 0 18px}li{margin:7px 0}ol{padding-left:24px}small{color:#62665c;font-size:14px}.watch{display:inline-block;background:#234c3f;padding:8px 18px;color:white;border-radius:8px;text-decoration:none;margin:6px 0 16px}strong{font-weight:600}kbd{background:white;padding:2px 6px;border-radius:5px;font:14px -apple-system}summary{cursor:pointer;font-weight:500}details{margin:12px 0}article{padding:16px 22px;border-radius:12px;background:#fff}article p{margin:5px 0}
+</style><main>
+<small>拾色 Studio　/　使用说明</small><h1>从第一张作品开始</h1>
+<p>如果想给现成的界面换一套配色，先打开「模板配色」。想给沙发、衣服或器物换色，就打开「照片换色」。两边可以来回切换。</p>
+<a class="watch" href="video.html">▶　观看演示　从沙发换色到保存色板</a>
+<article><p><strong>切换窗口</strong>　点标题旁的「拾色」返回小面板，点小面板标题旁的「Studio」继续编辑。在拾色的「设置 → 启动时打开」中可选下次启动的界面。</p>
+<p><strong>无需配置</strong>　模板配色、参考图取色和对比度修复。</p>
+<p><strong>照片换色</strong>　从 macOS 15.2 起即可使用，照片始终在本机处理。macOS 15.2–26 使用随应用提供的离线模型。macOS 27 及以上使用 Apple Vision，首次下载系统模型前会先询问你。</p>
+<p><strong>需要选择服务</strong>　仅当你想把截图重建成可编辑模板时，才需配置本机代理或云端服务。</p></article>
+<nav><a href="#template">模板配色</a><a href="#photo">照片换色</a><a href="#service">导入截图</a><a href="#faq">常见问题</a></nav>
+<section id="template"><h2>01　给模板换一套配色</h2>
+<ol><li>按 <kbd>⌘1</kbd> 或点顶部「模板配色」。点中栏左上角的作品名称，在六个内置模板中选一个。</li>
+<li>在画布上点需要改色的对象，比如「笔记应用」的标题。也可以点下方「作品用色」里的对应色块。</li>
+<li>点左栏参考图上的位置、提取出的色块或最近取色。也可以在右栏输入 HEX 色值，或拖动明度、色相和饱和度。</li>
+<li>需要同时改多个同色对象时，先检查右侧的联动选项。按住「按住对比」查看修改前的效果，松开返回。按 <kbd>⌘Z</kbd> 撤销。</li>
+<li>点左栏「我的色板」旁的 ＋，保存下方五个色块。点已存色板里的任一色块即可复用。要移除整组，点色板名称右侧的 ×，再确认移除。</li>
+<li>导出 PNG，或点「复制 CSS」取得当前模板的颜色变量。</li></ol>
+<h3>管理收藏</h3><p>点右栏的星标收藏当前颜色，再点一次即可取消。也可以展开左栏「我的收藏」，点「编辑」，再点带减号的色块取消收藏。点「完成」回到取色。这些操作不会改变画面。两个标签共用收藏和色板。</p>
+<h3>试一次文字对比度修复</h3><p>打开「笔记应用」，选中「卡片标题 1」，在右栏输入 <strong>#869988</strong> 并回车。保留默认底色和正文 AA 目标，查看当前比值，悬停预览建议。满意后点「采用建议」，用撤销可以回到刚才的颜色。没有明确文字和底色配对时不会出现这组建议。</p></section>
+<section id="photo"><h2>02　只给照片里的一个物体换色</h2>
+<ol><li>按 <kbd>⌘2</kbd> 打开「照片换色」。用「午后沙发」练习，或点中栏「打开照片」。左栏「换参考图」只改变取色来源。</li>
+<li>点沙发内部。如果系统弹出模型下载提示，选择「下载并继续」，准备好后会继续这次点选。也可以暂不下载，稍后重新点选。</li>
+<li>青色标记显示识别范围。拖动「范围」微调。如多选了靠垫，点「排除误选」，再点靠垫。可用「隐藏选区」查看画面。</li>
+<li>点下方色块试色，或输入右侧 HEX。再点另一件物体，可以保留前一处的换色。</li>
+<li>要恢复其中一件，点回已换色的物体，再点「恢复原色」。这会保留其他物体的换色。「取消选择」只取消选中，颜色仍保留。</li>
+<li>按住对比检查边缘，再点「导出 PNG」。预览按最长边不超过 1600 像素处理。切换标签会保留编辑，换照片或退出前请先导出。</li></ol>
+<p>在 macOS 15.2–26 上，如果离线模型无法识别落点，应用会改选与落点相连的相近颜色。此时可缩小范围，或点「排除误选」局部擦除。macOS 27 及以上如遇系统模型下载失败，请检查网络后重新点选。</p></section>
+<section id="service"><h2>03　把一张截图重建成模板</h2>
+<p>打开工作台右上角「设置」。任选下面一种方式即可。外部模型可能消耗额度，确认前请先检查截图内容和接收方。</p>
+<h3>使用本机代理</h3><p>支持 Codex 和 Pi。先在本机安装并登录对应命令行工具，再点「重新检测」。检测结果只表示找到了命令，无法确认账户权限、余额或模型是否支持图片。</p>
+<p>点「添加」或「编辑」后会自动读取支持图片的模型。等列表刷新后选择模型，再保存。Pi 列表会同时显示供应商和模型。若列表为空或读取失败，请检查代理登录和配置，再点「刷新模型」。勾选表示启用，可用「编辑」改名或改模型，取消勾选可临时停用。「移除」只删配置，不卸载软件。本机代理配置会在下次打开时保留。代理可能将截图发送到所用模型的服务端。</p>
+<h3>使用云端服务</h3><p>点「添加云端服务」。填写名称、以 <code>/chat/completions</code> 结尾的 HTTPS 地址、支持图片的模型 ID 和 API 密钥。接口需要兼容 OpenAI Chat Completions。编辑时保留原地址可以留空沿用密钥，更换地址需重填。可以停用或移除，退出应用后云端配置与密钥清空。</p>
+<h3>确认后再发送</h3><p>回到「模板配色」点「导入截图」，选择 12 MB 以内、最多 2400 万像素的 PNG、JPEG 或 WebP。核对预览、服务和接收方，确认后才会发送。取消不会发出请求。生成的是可试色的近似稿，细节可能和原图不同。</p>
+</section>
+<section id="faq"><h2>常见问题</h2><details open><summary>导入截图按钮为什么是灰色？</summary><p>请在设置中添加并启用至少一个已检测到的本机代理或云端服务。如果只想取色，直接使用左栏「换参考图」。</p></details>
+<details open><summary>识别错了怎么办？</summary><p>选物体内部有明显纹理的位置重新点选，缩小范围或排除误选。边缘、细线、反光和相近颜色可能造成误差。</p></details>
+<details open><summary>怎么重新查看引导？</summary><p>从系统菜单栏「帮助」打开「使用说明」或「观看操作视频」。也可以点工作台右上角「帮助」重新查看「快速上手」。</p></details></section>
+</main></html>

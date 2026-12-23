@@ -65,7 +65,6 @@ struct SwatchCell: View {
                     Text(label)
                         .font(PanelToken.Typography.ladderLabel)
                         .foregroundStyle(PanelToken.liveInkIsWhite(color) ? PanelToken.liveInkLight : PanelToken.liveInkDark)
-                        .opacity(PanelToken.Component.swatch.ladderLabelOpacity)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
@@ -275,6 +274,7 @@ struct ExportButton: View {
     @ObservedObject var model: PanelModel
 
     let key: String
+    var primary = false
     let title: String
     let text: String
 
@@ -293,13 +293,13 @@ struct ExportButton: View {
                     .font(PanelToken.Typography.exportBtn)
             }
             .foregroundStyle(
-                done ? PanelToken.accent
-                    : hovering ? PanelToken.textPrimary : PanelToken.textSecondary
+                primary ? PanelToken.onAccent : PanelToken.textPrimary
             )
             .frame(maxWidth: .infinity)
             .frame(height: PanelToken.Wing.exportBtn)
             .background(
-                hovering && !done ? PanelToken.buttonHover : PanelToken.fieldBackground,
+                primary ? (hovering ? PanelToken.textPrimary : PanelToken.accent)
+                    : hovering ? PanelToken.buttonHover : PanelToken.fieldBackground,
                 in: RoundedRectangle(cornerRadius: PanelToken.Radius.button)
             )
             .overlay {

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="690" viewBox="0 0 900 690" font-family="-apple-system,PingFang SC,sans-serif">
+  <rect width="900" height="690" fill="#F6F4EE" data-name="纸张" data-key="paper"/>
+  <text x="34" y="46" font-size="24" font-weight="680" letter-spacing="2" fill="#181D21" data-name="刊名">建筑手记</text>
+  <text x="168" y="45" font-family="Baskerville,serif" font-style="italic" font-size="21" fill="#31353A" data-name="英文刊名">Field Notes</text>
+  <text x="866" y="44" font-size="16" text-anchor="end" font-weight="550" letter-spacing="1.2" fill="#414448" data-name="栏目">公共建筑　/　加利福尼亚</text>
+  <path d="M34 63H866" fill="none" stroke="#292C2D" stroke-width="2" data-line="页眉分隔线"/>
+  <image href="photos/13139.jpg" x="34" y="86" width="546" height="431" preserveAspectRatio="xMidYMid slice"/>
+  <text x="606" y="113" font-family="Georgia,serif" font-style="italic" font-size="28" fill="#8A381E" data-name="期号" data-key="issue">Nº 12</text>
+  <text x="603" y="185" font-family="Songti SC,STSong,serif" font-size="54" font-weight="700" letter-spacing="-1" fill="#132A42" data-name="文章标题" data-key="heading"><tspan x="603">索尔克</tspan><tspan x="603" y="268">研究所</tspan></text>
+  <text x="606" y="326" font-family="Baskerville,Georgia,serif" font-size="31" fill="#172D45" data-name="项目原名">Salk Institute</text>
+  <path d="M606 359H866" fill="none" stroke="#9F9D95" data-line="资料分隔线"/>
+  <g font-size="17">
+    <text x="606" y="397" fill="#464A4B" data-name="建筑师标签">建筑师</text>
+    <text x="866" y="397" text-anchor="end" font-weight="600" fill="#1F2731" data-name="建筑师">Louis I. Kahn</text>
+    <text x="606" y="443" fill="#464A4B" data-name="地点标签">地点</text>
+    <text x="866" y="443" text-anchor="end" font-weight="600" fill="#1F2731" data-name="地点">美国，拉霍亚</text>
+    <text x="606" y="489" fill="#464A4B" data-name="年份标签">建成</text>
+    <text x="866" y="489" text-anchor="end" font-weight="600" fill="#1F2731" data-name="建成年份">1965</text>
+  </g>
+  <path d="M606 418H866m-260 46H866m-260 52H866" fill="none" stroke="#CECCC3" data-line="资料细线"/>
+  <text x="34" y="545" font-size="15" fill="#565852" data-name="图注" data-key="caption">图 01　面向庭院的独立研究室，混凝土墙体间嵌入木窗。</text>
+  <text x="866" y="545" text-anchor="end" font-size="14" fill="#565852" data-name="图注">The Library of Congress, Carol M. Highsmith Archive</text>
+  <text x="34" y="598" font-size="23" font-weight="650" fill="#16283C" data-name="段落标题">一条通向海面的水渠</text>
+  <text font-size="18" fill="#353D43" data-name="正文" data-key="body"><tspan x="34" y="632">两座实验楼隔着石灰华铺成的庭院相望。沿着中央的细水渠向西看，</tspan><tspan x="34" y="661">水线在视野尽头与太平洋相接。两侧研究室的木窗也斜向海面。</tspan></text>
+  <text x="866" y="660" text-anchor="end" font-family="Georgia,serif" font-size="26" fill="#293E51" data-name="页码">047</text>
+</svg>

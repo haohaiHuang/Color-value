@@ -3,22 +3,22 @@ import SwiftUI
 /// 对比度行的行内组件（单色块样张 + 等级组），从 `ContrastPanelView` 拆出
 /// （type_body_length 上限 350）。三行（对白 / 对黑 / 对背景色）共用。
 enum ContrastRowBits {
-    /// 样张色块：背景色上放前景色 Aa（34×34，原型）。
+    /// 样张色块：背景色上放前景色 Aa。
     /// 真机反馈：原先并排的第二个「纯背景色块」没信息量，已删；省下的横向空间给等级组拉开间距。
     static func sample(fg: ColorFormat.RGB, bg: ColorFormat.RGB) -> some View {
         Text("Aa")
-            .font(PanelToken.Typography.contrastNum)
+            .font(PanelToken.Typography.specimen)
             .foregroundStyle(Color(fg))
             .frame(
                 width: PanelToken.Component.contrastPanel.row.sampleSize,
-                height: PanelToken.Component.contrastPanel.row.sampleSize
+                height: PanelToken.Component.contrastPanel.row.sampleHeight
             )
             .background(
-                RoundedRectangle(cornerRadius: 7)
+                RoundedRectangle(cornerRadius: PanelToken.Radius.field)
                     .fill(Color(bg))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 7)
+                RoundedRectangle(cornerRadius: PanelToken.Radius.field)
                     .strokeBorder(PanelToken.hairline, lineWidth: 1)
             )
     }
@@ -35,7 +35,7 @@ enum ContrastRowBits {
                     ("AAA", ratio >= Contrast.normalAAA),
                 ]
             )
-            Spacer(minLength: PanelToken.Space.scale12)
+            Spacer(minLength: PanelToken.Space.scale4)
             gradeGroup(
                 label: L10n.tr("大字"),
                 items: [
@@ -43,7 +43,7 @@ enum ContrastRowBits {
                     ("AAA", ratio >= Contrast.largeAAA),
                 ]
             )
-            Spacer(minLength: PanelToken.Space.scale12)
+            Spacer(minLength: PanelToken.Space.scale4)
             gradeGroup(
                 label: L10n.tr("图形"),
                 items: [("3:1", ratio >= Contrast.graphics)]
@@ -57,7 +57,7 @@ enum ContrastRowBits {
             Text(label)
                 .font(PanelToken.Typography.gradeLabel)
                 .foregroundStyle(PanelToken.textTertiary)
-            HStack(spacing: PanelToken.Space.scale6) {
+            HStack(spacing: PanelToken.Space.scale4) {
                 ForEach(items, id: \.0) { name, pass in
                     gradeItem(name: name, pass: pass)
                 }
@@ -69,11 +69,14 @@ enum ContrastRowBits {
         HStack(spacing: PanelToken.Space.scale2) {
             Text(name)
                 .font(PanelToken.Typography.gradeMark)
-                .foregroundStyle(PanelToken.textSecondary)
             Image(systemName: pass ? "checkmark" : "xmark")
                 .font(PanelToken.Typography.iconMark)
-                .foregroundStyle(pass ? PanelToken.success : PanelToken.danger)
         }
+        .fixedSize()
+        .padding(.horizontal, PanelToken.Space.scale4)
+        .padding(.vertical, PanelToken.Space.scale2)
+        .foregroundStyle(pass ? PanelToken.success : PanelToken.danger)
+        .background(pass ? PanelToken.successBadge : PanelToken.dangerBadge, in: Capsule())
         .accessibilityLabel(name + " " + L10n.tr(pass ? "通过" : "未通过"))
     }
 }

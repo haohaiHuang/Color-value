@@ -5,6 +5,19 @@ import Testing
 @Suite("面板模型")
 @MainActor
 struct PanelModelTests {
+    @Test("对比度前景与主面板共用初始色，后续取色保留手动设定")
+    func contrastDefaults() {
+        let model = PanelModel()
+        #expect(model.pickHex == "#466788")
+        #expect(model.front == model.pick)
+        #expect(model.back == ColorFormat.RGB(255, 255, 255))
+
+        let custom = ColorFormat.RGB(12, 34, 56)
+        model.commitSlot(.front, custom)
+        model.setSlot(.pick, ColorFormat.RGB(98, 76, 54))
+        #expect(model.front == custom)
+    }
+
     @Test("审计 07：预设连续改 A/B/C 可按 C→B→A 逐级撤销")
     func multiStepUndo() {
         let model = PanelModel()
@@ -67,6 +80,19 @@ struct PanelModelTests {
         #expect(model.formatLocked(model.enabledFormats[0]))
         model.setFormat(model.enabledFormats[0], enabled: false)
         #expect(model.enabledFormats.count == 1)
+    }
+
+    @Test("Studio 色卡在灰阶和常用色上取对比度更高的黑白字")
+    func swatchInk() {
+        let black = ColorFormat.RGB(0, 0, 0)
+        let white = ColorFormat.RGB(255, 255, 255)
+        let grays = (0...255).map { ColorFormat.RGB($0, $0, $0) }
+        for color in grays + PanelToken.presets {
+            let ink = PanelToken.liveInkIsWhite(color) ? white : black
+            let ratio = Contrast.ratio(color, ink)
+            #expect(ratio == max(Contrast.ratio(color, black), Contrast.ratio(color, white)))
+            #expect(ratio >= Contrast.normalAA)
+        }
     }
 
     @Test("审计 07 补充：锚点 / 跨明暗 / 单项还原 / 还原全部 / 切来源与风格")
